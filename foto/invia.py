@@ -15,7 +15,10 @@ def sh(cmd, attesa=15):
             if not d: break
             b += d
         except socket.timeout: pass
-    s.close(); return b.decode("utf-8", "replace")
+        except ConnectionError: break
+    s.close()
+    if b"ACCESSO SPENTO" in b: sys.exit("Sull'iPad l'accesso dal PC e' spento: accendilo in Rete, poi riprova.")
+    return b.decode("utf-8", "replace")
 def manda(dati, nome):
     dest, tmp = "/documenti/"+nome, "/documenti/."+nome+"~"
     sh(f"(/bin/busybox nc -l -s {IP} -p {PORTA} >'{tmp}') </dev/null >/dev/null 2>&1 &", 3); time.sleep(.3)

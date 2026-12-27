@@ -1,0 +1,5 @@
+nome Pannello
+versione 1.0
+breve Lo stato del PC e i suoi comandi
+testo L'iPad sulla scrivania mostra processore, memoria, dischi e rete del PC, e lo comanda col tocco: volume, musica, spazi di lavoro, programmi, blocco dello schermo.\nSe usi Claude Code, mostra le sue quote e le sue sessioni, e quando chiede un permesso puoi rispondere da qui.\nServono il cavo USB e un PC con Linux, dove gira il programma pannello.py: è nel repository di AppStorEight, con le istruzioni.
+simbolo space_dashboard

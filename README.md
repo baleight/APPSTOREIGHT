@@ -1,6 +1,6 @@
 # AppStorEight
 
-Lo store di [Linux per iPad 1](https://github.com/baleight/PadEightOS): 17 app da aggiungere al sistema. L'iPad le scarica da qui.
+Lo store di [Linux per iPad 1](https://github.com/baleight/PadEightOS): 18 app da aggiungere al sistema. L'iPad le scarica da qui.
 
 | Tutte installate | Lo store | Meteo |
 |---|---|---|
@@ -31,6 +31,7 @@ Senza Wi-Fi, col cavo e Linux acceso, dal PC: `python3 -I app/negozio.py install
 | Monitor | processore, memoria e programmi in funzione | |
 | Musica | brani MP3, radio e podcast | brani dal PC, o Wi-Fi |
 | Notizie | i titoli dei giornali e gli articoli, puliti | Wi-Fi |
+| Pannello | sulla scrivania: lo stato del PC, i suoi comandi, le sessioni e i permessi di Claude Code | il cavo e un PC con Linux: vedi [`pannello/`](pannello/) |
 | Posta | le email (IMAP e SMTP); non Outlook e Hotmail | Wi-Fi |
 | Terminale | la riga di comando di Linux | |
 | Video | i video copiati e convertiti dal PC | il PC, una volta |
@@ -38,7 +39,7 @@ Senza Wi-Fi, col cavo e Linux acceso, dal PC: `python3 -I app/negozio.py install
 | YouTube | cerca e guarda i video | il PC sempre collegato, con `servizi.sh` |
 
 **Che cosa è stato provato.** Tutte sono provate sul PC con prove automatiche, e su un iPad 1 da 64 GB con tocchi simulati. Posta **non** è mai
-stata provata con una casella vera, solo con un server di prova.
+stata provata con una casella vera, solo con un server di prova. Per il Pannello vedi la [sua pagina](pannello/README.md#che-cosa-è-stato-provato).
 
 ## Sicurezza
 

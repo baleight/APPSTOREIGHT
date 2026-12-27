@@ -1,0 +1,14 @@
+# I simboli del Pannello (Material Symbols Rounded): i nomi che si possono scrivere in pannello.toml. Quelli col + sono pieni.
+# Si rifa' con desktop/genera.sh pannello, nei sorgenti del sistema. Quelli nuovi SOLO IN FONDO: l'iPad conosce ognuno dal suo posto nell'elenco.
+# stato del PC
+memory memory_alt battery_full battery_charging_full battery_alert lan wifi bluetooth arrow_downward arrow_upward storage hard_drive device_thermostat mode_fan apps monitoring speed schedule bolt dns developer_board power
+# audio e musica
+volume_up volume_off volume_down mic mic_off music_note skip_previous+ play_arrow+ pause+ skip_next+ stop+ headphones headset_mic speaker cast equalizer graphic_eq radio podcasts play_circle live_tv movie
+# comandi
+lock lock_open bedtime power_settings_new restart_alt logout screenshot_monitor desktop_windows dark_mode light_mode brightness_high brightness_low tune settings notifications notifications_off do_not_disturb_on refresh sync close check add remove search open_in_new keyboard mouse print photo_camera videocam videocam_off fullscreen splitscreen dashboard view_column tab web_asset pip
+# programmi
+terminal language folder+ edit draft description article image photo_library mail chat forum calendar_month code sports_esports shopping_bag shopping_cart work school home star+ favorite+ rocket_launch lightbulb coffee bookmark table_chart slideshow brush palette map calculate cloud download upload database bug_report build science key shield visibility timer alarm person group call translate newspaper rss_feed menu_book euro savings package_2 commit
+# Claude Code e avvisi
+robot_2 psychology warning error info help front_hand block pending hourglass_empty task_alt check_circle radio_button_unchecked history data_usage more_horiz arrow_back arrow_forward undo
+# altri comandi
+delete save send content_copy content_cut content_paste link public usb vpn_key folder_open folder_zip computer smartphone router shuffle repeat replay fast_rewind+ fast_forward+ playlist_play album swap_horiz layers list checklist flag label push_pin attach_file zoom_in zoom_out backup cloud_upload cloud_download cleaning_services login account_circle contacts trending_up trending_down query_stats thumb_up thumb_down visibility_off cable tv

@@ -1,7 +1,7 @@
 AppStorEight 1
-serie 3
+serie 4
 data 2026-12-27
-icone icone-a62736c55b.png 5027 a62736c55bd39092156e9068fa44740fb3277165b7ac1bad1b28f045d5a9f44f
+icone icone-f8b1feadca.png 5199 f8b1feadca86e281ace62e58f8deda1ca639ac13f1d676d39ab413390c90e86f
 
 app agenda
 nome Agenda
@@ -148,6 +148,18 @@ tinta 10
 breve I titoli dei giornali, facili da leggere
 testo I titoli di ANSA, RaiNews, Repubblica e Sky TG24. Gli articoli si aprono puliti, a pagine, come in un libro. I notiziari che mancano si aggiungono nel file notizie.txt dei Documenti.
 
+app pannello
+nome Pannello
+versione 1.0
+api 2
+file pacchetti/pannello-1.0.app
+peso 37614
+sha256 c5fee6abfefeee1e6155c79fa676113cd7f8e9e1a9cbcd41354ab0b0c18e82a6
+icona 12
+tinta 16
+breve Lo stato del PC e i suoi comandi
+testo L'iPad sulla scrivania mostra processore, memoria, dischi e rete del PC, e lo comanda col tocco: volume, musica, spazi di lavoro, programmi, blocco dello schermo.\nSe usi Claude Code, mostra le sue quote e le sue sessioni, e quando chiede un permesso puoi rispondere da qui.\nServono il cavo USB e un PC con Linux, dove gira il programma pannello.py: è nel repository di AppStorEight, con le istruzioni.
+
 app posta
 nome Posta
 versione 1.0
@@ -155,7 +167,7 @@ api 2
 file pacchetti/posta-1.0.app
 peso 74296
 sha256 36e2415b7a31493f46e177b087e785382543c05eb699ce0da2d6fa45e8b2f26f
-icona 12
+icona 13
 tinta 15
 breve Leggi e scrivi le email
 testo Per le caselle che si aprono con una password, con collegamento cifrato (IMAP e SMTP). Le caselle Outlook, Hotmail e Live non vanno, perché Microsoft non accetta più le password. Con Gmail e iCloud serve una password per le app.\nLegge gli allegati, e ogni quarto d'ora guarda se c'è posta nuova, senza suoni.
@@ -167,7 +179,7 @@ api 2
 file pacchetti/terminale-1.0.app
 peso 15621
 sha256 3c6c84688148501e37c3d06e8f23806f9f5fb67f03b5865670f105405628c3be
-icona 13
+icona 14
 tinta 6
 breve La riga di comando di Linux
 testo Una shell di Linux con la sua tastiera, i colori, tre grandezze per i caratteri e lo storico da scorrere col dito. Qui sei l'amministratore del sistema: un comando sbagliato può fare danni.
@@ -179,7 +191,7 @@ api 2
 file pacchetti/video-1.0.app
 peso 405370
 sha256 7ed642644cabbfa5e45935efb01f8e97a2343c4cd44bce108f685cd38c6f052c
-icona 14
+icona 15
 tinta 4
 breve I tuoi video, copiati dal PC
 testo Mostra i video copiati dal PC con archivio.py, che li converte nel formato adatto a questo iPad. Schermo piccolo o intero, pausa, salti avanti e indietro.
@@ -191,7 +203,7 @@ api 2
 file pacchetti/wiki-1.0.app
 peso 19563
 sha256 d1b4a2bb1365285146ff27240e125bf4fcdc96293fba3682663dbf90f2036622
-icona 15
+icona 16
 tinta 2
 breve Wikipedia, dizionario e traduttore
 testo Le voci di Wikipedia in italiano, il dizionario di Wikizionario e un traduttore. Tenendo il dito su una parola, in quasi tutto quello che leggi, la cerchi qui. Serve Internet.
@@ -203,8 +215,8 @@ api 2
 file pacchetti/youtube-1.0.app
 peso 169311
 sha256 d50b6a023a121f8cbd8cffba4dbf7c3cde04f54345cb4a1c4cfd07b3de71e31a
-icona 16
+icona 17
 tinta 9
 breve Cerca e guarda i video di YouTube
 testo Serve il PC collegato col cavo USB e il programma servizi.sh acceso: è il PC a preparare i video per questo iPad. Schermo piccolo o intero, pausa e salti.
-firma qRDZQo0Guv8vMLgjgiERUWgacU0G+53qMnXK+LfnCWbMrqjW+Vw3m+WH3IVXXYLDqvfi53DvAHjzbK0VFdDKCQ==
+firma 1qFT8PilerqWBllnHkx8+Fo0ZxOUee3PIUenYz8m2XSMjT5lpoaBCMGu83Q1PW6hu164dVOqZEZ5mGhghgShDA==

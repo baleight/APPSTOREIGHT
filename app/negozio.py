@@ -112,7 +112,9 @@ def ipad(cmd, attesa=30):                       # una riga sola: l'eco resta pri
     while b"FINE\r\n" not in b[-400:] and time.time() < fine:
         try: b += s.recv(1 << 16) or b"FINE\r\n"
         except socket.timeout: pass
+        except ConnectionError: break
     s.close(); b = b.replace(b"\r\n", b"\n")
+    if b"ACCESSO SPENTO" in b: sys.exit("Sull'iPad l'accesso dal PC e' spento: accendilo in Rete, poi riprova.")
     if b"INIZIO\n" not in b or b"FINE\n" not in b: sys.exit("L'iPad non ha risposto in tempo: riprova.")
     return b[b.index(b"INIZIO\n")+7:b.rindex(b"FINE\n")].decode("utf-8", "replace").strip()
 def manda(b, dove):
