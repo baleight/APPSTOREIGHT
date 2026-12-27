@@ -1,0 +1,5 @@
+nome Wiki
+versione 1.0
+breve Wikipedia, dizionario e traduttore
+testo Le voci di Wikipedia in italiano, il dizionario di Wikizionario e un traduttore. Tenendo il dito su una parola, in quasi tutto quello che leggi, la cerchi qui. Serve Internet.
+simbolo dictionary

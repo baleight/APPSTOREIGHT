@@ -1,0 +1,5 @@
+nome Notizie
+versione 1.0
+breve I titoli dei giornali, facili da leggere
+testo I titoli di ANSA, RaiNews, Repubblica e Sky TG24. Gli articoli si aprono puliti, a pagine, come in un libro. I notiziari che mancano si aggiungono nel file notizie.txt dei Documenti.
+simbolo newspaper

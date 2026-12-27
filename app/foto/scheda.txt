@@ -1,0 +1,6 @@
+nome Foto
+versione 1.0
+programmi foto
+breve Guarda le immagini e scegli lo sfondo
+testo Mostra le immagini JPEG e PNG dei Documenti e quelle copiate dal PC. Si ingrandiscono con due dita, scorrono da sole e possono diventare lo sfondo della Home.\nPremendo insieme Power e Home si fotografa lo schermo: la trovi qui.
+simbolo imagesmode

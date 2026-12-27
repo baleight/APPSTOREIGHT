@@ -1,0 +1,6 @@
+nome Monitor
+versione 1.1
+novita Le misure della memoria interna sono quelle vere di ogni iPad.
+breve Processore, memoria e programmi
+testo I grafici di processore, memoria e rete negli ultimi due minuti, e l'elenco dei programmi in funzione, che si possono chiudere.
+simbolo monitor_heart

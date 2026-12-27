@@ -1,0 +1,6 @@
+nome YouTube
+versione 1.0
+programmi video
+breve Cerca e guarda i video di YouTube
+testo Serve il PC collegato col cavo USB e il programma servizi.sh acceso: è il PC a preparare i video per questo iPad. Schermo piccolo o intero, pausa e salti.
+simbolo play_circle

@@ -1,0 +1,5 @@
+nome Terminale
+versione 1.0
+breve La riga di comando di Linux
+testo Una shell di Linux con la sua tastiera, i colori, tre grandezze per i caratteri e lo storico da scorrere col dito. Qui sei l'amministratore del sistema: un comando sbagliato può fare danni.
+simbolo terminal

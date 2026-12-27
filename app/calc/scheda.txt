@@ -1,0 +1,5 @@
+nome Calcolatrice
+versione 1.0
+breve I conti di tutti i giorni
+testo Le quattro operazioni e le percentuali, con i tasti grandi. I risultati si trovano anche da Cerca, nella Home: scrivi per esempio 12*3,5.
+simbolo calculate

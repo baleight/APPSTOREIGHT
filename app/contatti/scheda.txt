@@ -1,0 +1,5 @@
+nome Contatti
+versione 1.0
+breve Nomi, telefoni, indirizzi e compleanni
+testo La rubrica, con la ricerca e le schede da compilare. Per portarla dal telefono, esporta i contatti in un file .vcf e aprilo da File, da Internet o da un messaggio di Posta.\nSe ci sono le altre app, da una scheda si scrive una email, si cerca l'indirizzo in Mappe e i compleanni compaiono in Agenda.
+simbolo contacts

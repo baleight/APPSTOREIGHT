@@ -1,0 +1,210 @@
+AppStorEight 1
+serie 3
+data 2026-12-27
+icone icone-a62736c55b.png 5027 a62736c55bd39092156e9068fa44740fb3277165b7ac1bad1b28f045d5a9f44f
+
+app agenda
+nome Agenda
+versione 1.0
+api 2
+file pacchetti/agenda-1.0.app
+peso 18512
+sha256 55b39affc576628e4e47009ad412f15dbd6f2eeb5a1a5b9603fb64d7a175bbb3
+icona 0
+tinta 12
+breve Impegni, promemoria e compleanni
+testo Il mese a colpo d'occhio e gli impegni di ogni giorno. Un impegno con l'ora può avvisarti con un suono, anche a schermo spento.\nApre gli inviti e i calendari in formato .ics. Se c'è l'app Contatti, mostra anche i compleanni.
+
+app calc
+nome Calcolatrice
+versione 1.0
+api 2
+file pacchetti/calc-1.0.app
+peso 8677
+sha256 06c5a03db2fb3a38cf28b66ee5e6d59251206219483f94a841e72f40fab23412
+icona 1
+tinta 20
+breve I conti di tutti i giorni
+testo Le quattro operazioni e le percentuali, con i tasti grandi. I risultati si trovano anche da Cerca, nella Home: scrivi per esempio 12*3,5.
+
+app contatti
+nome Contatti
+versione 1.0
+api 2
+file pacchetti/contatti-1.0.app
+peso 22754
+sha256 6be0569cd01c1bfee7dd4bc8e8c2e06b53a4a66495885f5cfe17c8992bed5762
+icona 2
+tinta 23
+breve Nomi, telefoni, indirizzi e compleanni
+testo La rubrica, con la ricerca e le schede da compilare. Per portarla dal telefono, esporta i contatti in un file .vcf e aprilo da File, da Internet o da un messaggio di Posta.\nSe ci sono le altre app, da una scheda si scrive una email, si cerca l'indirizzo in Mappe e i compleanni compaiono in Agenda.
+
+app disegno
+nome Disegno
+versione 1.0
+api 2
+file pacchetti/disegno-1.0.app
+peso 13034
+sha256 5f52f433ca3d2bc9c003915bce24156751e86cd64e957809a8ee65ec57571268
+icona 3
+tinta 8
+breve Un foglio bianco e dieci colori
+testo Si disegna col dito: dieci colori, quattro spessori, la gomma e Annulla. I disegni restano nei Documenti come immagini PNG e si possono riprendere più tardi.
+
+app foto
+nome Foto
+versione 1.0
+api 2
+file pacchetti/foto-1.0.app
+peso 243390
+sha256 a89035a3393b4b2447f3d3484e81873d3e2b7247a3e70d8d70a1f03a3e9d9f63
+icona 4
+tinta 21
+breve Guarda le immagini e scegli lo sfondo
+testo Mostra le immagini JPEG e PNG dei Documenti e quelle copiate dal PC. Si ingrandiscono con due dita, scorrono da sole e possono diventare lo sfondo della Home.\nPremendo insieme Power e Home si fotografa lo schermo: la trovi qui.
+
+app giochi
+nome Giochi
+versione 1.0
+api 2
+file pacchetti/giochi-1.0.app
+peso 40912
+sha256 4bbdbc72ec2a1c5fe5b126ff94454d55ec2be9fd4a6f00ba5ee7007760f40eaa
+icona 5
+tinta 5
+breve Otto giochi, anche senza Internet
+testo Memoria, Quindici, Campo minato, Quattro in fila, Scacchi, Sudoku, Solitario e 2048. A Quattro in fila e a Scacchi si gioca contro l'iPad. Scacchi e Sudoku hanno tre livelli.
+
+app libri
+nome Libri
+versione 1.0
+api 2
+file pacchetti/libri-1.0.app
+peso 3025170
+sha256 fd81d1896b88f3f871310713042753a033bf059fedc2a39f34c014d03000345a
+icona 6
+tinta 13
+breve Leggi libri, EPUB e PDF
+testo Apre testi, EPUB e PDF, ricorda dove eri arrivato e ha l'indice, la ricerca, tre grandezze per i caratteri e tre colori per la pagina.\nNella Biblioteca trovi i libri gratuiti di Project Gutenberg, anche in italiano. Se c'è l'app Wiki, tenendo il dito su una parola la cerchi nel dizionario.
+
+app mappe
+nome Mappe
+versione 1.0
+api 2
+file pacchetti/mappe-1.0.app
+peso 18252
+sha256 b818e5156a78d7e46a1f42c20b0c29ece23abc34f27aeff08c531dbf752a8bb0
+icona 7
+tinta 18
+breve Le carte stradali di tutto il mondo
+testo Le carte di OpenStreetMap: si spostano con un dito, si ingrandiscono con due, e si cercano città, vie e luoghi. Serve Internet.
+
+app meteo
+nome Meteo
+versione 1.0
+api 2
+file pacchetti/meteo-1.0.app
+peso 16497
+sha256 93399caff9e400ce814ba12b5b2aba1119c745414fc5005689b18620d00573ea
+icona 8
+tinta 1
+breve Il tempo di oggi e dei prossimi giorni
+testo Temperatura, pioggia e vento, ora per ora e giorno per giorno, nella città che scegli. I gradi si vedono anche nella Home. I dati sono di open-meteo.com.
+
+app monitor
+nome Monitor
+versione 1.1
+api 2
+file pacchetti/monitor-1.1.app
+peso 11259
+sha256 9137e32246d37d4780922668d3a1eefde7d09d0d504dd3191ad31dff713cdab9
+icona 9
+tinta 22
+breve Processore, memoria e programmi
+testo I grafici di processore, memoria e rete negli ultimi due minuti, e l'elenco dei programmi in funzione, che si possono chiudere.
+novita Le misure della memoria interna sono quelle vere di ogni iPad.
+
+app musica
+nome Musica
+versione 1.0
+api 2
+file pacchetti/musica-1.0.app
+peso 79537
+sha256 e0f6036c1433774bdffbf8a774a10f334359d406fb08a801e8d984a44c776fbb
+icona 10
+tinta 7
+breve Brani MP3, radio e podcast
+testo Suona i brani MP3 copiati dal PC, le radio su Internet e i podcast. Continua mentre usi le altre app e a schermo spento.\nLe radio che mancano si aggiungono nel file radio.txt dei Documenti.
+
+app notizie
+nome Notizie
+versione 1.0
+api 2
+file pacchetti/notizie-1.0.app
+peso 17841
+sha256 840c4906de2b847ed49d5169d9064201d753955166b054df7f0c0713adbecc43
+icona 11
+tinta 10
+breve I titoli dei giornali, facili da leggere
+testo I titoli di ANSA, RaiNews, Repubblica e Sky TG24. Gli articoli si aprono puliti, a pagine, come in un libro. I notiziari che mancano si aggiungono nel file notizie.txt dei Documenti.
+
+app posta
+nome Posta
+versione 1.0
+api 2
+file pacchetti/posta-1.0.app
+peso 74296
+sha256 36e2415b7a31493f46e177b087e785382543c05eb699ce0da2d6fa45e8b2f26f
+icona 12
+tinta 15
+breve Leggi e scrivi le email
+testo Per le caselle che si aprono con una password, con collegamento cifrato (IMAP e SMTP). Le caselle Outlook, Hotmail e Live non vanno, perché Microsoft non accetta più le password. Con Gmail e iCloud serve una password per le app.\nLegge gli allegati, e ogni quarto d'ora guarda se c'è posta nuova, senza suoni.
+
+app terminale
+nome Terminale
+versione 1.0
+api 2
+file pacchetti/terminale-1.0.app
+peso 15621
+sha256 3c6c84688148501e37c3d06e8f23806f9f5fb67f03b5865670f105405628c3be
+icona 13
+tinta 6
+breve La riga di comando di Linux
+testo Una shell di Linux con la sua tastiera, i colori, tre grandezze per i caratteri e lo storico da scorrere col dito. Qui sei l'amministratore del sistema: un comando sbagliato può fare danni.
+
+app video
+nome Video
+versione 1.0
+api 2
+file pacchetti/video-1.0.app
+peso 405370
+sha256 7ed642644cabbfa5e45935efb01f8e97a2343c4cd44bce108f685cd38c6f052c
+icona 14
+tinta 4
+breve I tuoi video, copiati dal PC
+testo Mostra i video copiati dal PC con archivio.py, che li converte nel formato adatto a questo iPad. Schermo piccolo o intero, pausa, salti avanti e indietro.
+
+app wiki
+nome Wiki
+versione 1.0
+api 2
+file pacchetti/wiki-1.0.app
+peso 19563
+sha256 d1b4a2bb1365285146ff27240e125bf4fcdc96293fba3682663dbf90f2036622
+icona 15
+tinta 2
+breve Wikipedia, dizionario e traduttore
+testo Le voci di Wikipedia in italiano, il dizionario di Wikizionario e un traduttore. Tenendo il dito su una parola, in quasi tutto quello che leggi, la cerchi qui. Serve Internet.
+
+app youtube
+nome YouTube
+versione 1.0
+api 2
+file pacchetti/youtube-1.0.app
+peso 169311
+sha256 d50b6a023a121f8cbd8cffba4dbf7c3cde04f54345cb4a1c4cfd07b3de71e31a
+icona 16
+tinta 9
+breve Cerca e guarda i video di YouTube
+testo Serve il PC collegato col cavo USB e il programma servizi.sh acceso: è il PC a preparare i video per questo iPad. Schermo piccolo o intero, pausa e salti.
+firma qRDZQo0Guv8vMLgjgiERUWgacU0G+53qMnXK+LfnCWbMrqjW+Vw3m+WH3IVXXYLDqvfi53DvAHjzbK0VFdDKCQ==

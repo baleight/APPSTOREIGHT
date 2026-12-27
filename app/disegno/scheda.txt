@@ -1,0 +1,5 @@
+nome Disegno
+versione 1.0
+breve Un foglio bianco e dieci colori
+testo Si disegna col dito: dieci colori, quattro spessori, la gomma e Annulla. I disegni restano nei Documenti come immagini PNG e si possono riprendere più tardi.
+simbolo palette

@@ -1,0 +1,6 @@
+nome Musica
+versione 1.0
+programmi musica
+breve Brani MP3, radio e podcast
+testo Suona i brani MP3 copiati dal PC, le radio su Internet e i podcast. Continua mentre usi le altre app e a schermo spento.\nLe radio che mancano si aggiungono nel file radio.txt dei Documenti.
+simbolo music_note radio podcasts

@@ -1,0 +1,2 @@
+minimp3 (https://github.com/lieff/minimp3): CC0 1.0, pubblico dominio.
+https://creativecommons.org/publicdomain/zero/1.0/

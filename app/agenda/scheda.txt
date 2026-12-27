@@ -1,0 +1,5 @@
+nome Agenda
+versione 1.0
+breve Impegni, promemoria e compleanni
+testo Il mese a colpo d'occhio e gli impegni di ogni giorno. Un impegno con l'ora può avvisarti con un suono, anche a schermo spento.\nApre gli inviti e i calendari in formato .ics. Se c'è l'app Contatti, mostra anche i compleanni.
+simbolo calendar_today

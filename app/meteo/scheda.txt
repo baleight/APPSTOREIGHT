@@ -1,0 +1,5 @@
+nome Meteo
+versione 1.0
+breve Il tempo di oggi e dei prossimi giorni
+testo Temperatura, pioggia e vento, ora per ora e giorno per giorno, nella città che scegli. I gradi si vedono anche nella Home. I dati sono di open-meteo.com.
+simbolo partly_cloudy_day sunny bedtime partly_cloudy_night cloud foggy rainy weather_snowy thunderstorm

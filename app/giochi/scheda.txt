@@ -1,0 +1,5 @@
+nome Giochi
+versione 1.0
+breve Otto giochi, anche senza Internet
+testo Memoria, Quindici, Campo minato, Quattro in fila, Scacchi, Sudoku, Solitario e 2048. A Quattro in fila e a Scacchi si gioca contro l'iPad. Scacchi e Sudoku hanno tre livelli.
+simbolo sports_esports neurology view_module bomb counter_4 grid_3x3 playing_cards looks_two flag favorite star sunny bolt pets sailing park cake rocket_launch umbrella key anchor chess_pawn chess_knight chess_bishop chess_rook chess_queen chess_king
