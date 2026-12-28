@@ -27,14 +27,15 @@ Le app usano servizi di altri, con le loro condizioni. A ognuno arriva quello ch
 
 | App | Con chi parla |
 |---|---|
+| Agenda, Contatti | nessuno; se colleghi l'account Google, il sistema scarica impegni e contatti da Google |
 | Libri | [Project Gutenberg](https://www.gutenberg.org) |
 | Mappe | [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL): le carte, e Nominatim per le ricerche |
 | Meteo | [Open-Meteo](https://open-meteo.com) (CC BY 4.0) |
 | Musica | le radio dell'elenco, i siti dei podcast; per cercare i podcast, l'elenco di Apple (iTunes) |
 | Navigatore | i siti che apri, e Google come con qualsiasi Chrome |
 | Notizie | i giornali dell'elenco |
-| Posta | il server della tua casella |
+| Posta | il server della tua casella; con l'account Google, Gmail |
 | Wiki | Wikipedia e Wikizionario (CC BY-SA 4.0); le traduzioni sono di [MyMemory](https://mymemory.translated.net) |
-| YouTube | [YouTube](https://www.youtube.com), e Google per i suggerimenti mentre scrivi |
+| YouTube | [YouTube](https://www.youtube.com), e Google per i suggerimenti mentre scrivi e, solo se lo accendi, per le iscrizioni del tuo account |
 
 Nomi e marchi sono dei loro proprietari, che non hanno niente a che fare con questo progetto.

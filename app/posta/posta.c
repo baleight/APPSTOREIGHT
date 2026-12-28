@@ -6,6 +6,7 @@
 #include "comune/parole.h"
 #include "comune/iniziali.h"
 #include "comune/gabbia.h"
+#include "comune/google.h"
 #define PO_DIR RUNDIR "/posta"
 #define PO_AT RUNDIR "/allegati"                // quelli aperti o da inoltrare, col loro nome: fuori dalla cartella del servizio, che cosi' non li tocca piu'
 #define PO_CONF RUNDIR "/posta.conf"            // c'e' la password: non sta nei Documenti, che si possono condividere (lo salva /bin/memo)
@@ -35,15 +36,52 @@ static int ms_na; static unsigned long ms_want, at_uid, at_u, at_fu; static int 
 // La bozza. cp_ms: si e' partiti da un messaggio aperto; cp_note: la nota che era aperta in Note
 static char cp_to[2000], cp_cc[2000], cp_subj[300], cp_mid[420], cp_refs[1000], cp_att[CP_ATT][256], cp_note[256], cp_pt[300]; static unsigned long cp_ruid;
 static int cp_na, cp_rk, cp_cco, cp_has = -1, cp_dirty, cp_busy, cp_ms, cp_nc, cp_nk, cp_kind, cp_nosub, cp_cur; static long cp_t;
-static char ac_v[6][160]; static int ac_busy, ac_auto;           // nome, indirizzo, password, utente, server in arrivo, server in uscita
+static char ac_v[6][160]; static int ac_busy, ac_auto, ac_g;     // nome, indirizzo, password, utente, server in arrivo, server in uscita; ac_g: al posto della password c'e' l'account Google (comune/google.h)
+enum { B_ACG = B_APP + 760 };
 #define MS_ON (rd_from == S_MAIL)               // su S_READ: la pagina e' un messaggio
 #define PO_SCR (scr == S_MAIL || scr == S_COMP || scr == S_MACC || (scr == S_READ && MS_ON))
 static void ms_show(int pos); static void ms_back(void); static void cp_open(void); static void cp_start(int kind, const char *to); static void ac_ok(void); static void at_got(const char *n); static void ac_open(void); static void at_next(void); static void cp_drop(void);
 
 int cp_uses(const char *p) { int i; for (i = 0; i < cp_na; i++) if (!strcmp(cp_att[i], p)) return 1; return 0; }
 
+// L'account Google: il permesso ce l'ha il sistema, che quando glielo si chiede fa avere un gettone da un'ora, buono solo per la posta (desktop/google.h). Qui passa soltanto
+#define GT_VUOLE RUNDIR "/google.vuole"
+#define GT_ECCO RUNDIR "/google.gettone"
+static int gt_on; static long gt_t;
+static void gt_via(void) { if (gt_on) { unlink(GT_VUOLE); unlink(GT_ECCO); } gt_on = 0; }
+static void gt_manda(const char *s) { gt_via(); if (po_in >= 0) write(po_in, s, strlen(s)); }
+static int gt_altro(void)                       // in AppStorEight adesso c'e' un account che non e' quello di questa casella
+{ static char b[1400]; char *p, *e; b[0] = 0; rdfile(PO_DIR "/conf", b, sizeof b); if (!(p = strstr(b, "\nindirizzo="))) return 0; p += 11; if ((e = strchr(p, '\n'))) *e = 0; return !eqi(p, gl_chi); }
+static void gt_chiedi(int rifiutato)
+{
+    int f;
+    if (!gl_c_e("posta")) { gt_manda("G - L'account Google non è più collegato, o non per la Posta: si fa in AppStorEight\n"); return; }
+    if (gt_altro()) { gt_manda("G - In AppStorEight adesso è collegato un altro account Google\n"); return; }
+    unlink(GT_ECCO); unlink(GT_VUOLE); f = open(GT_VUOLE, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600); if (f >= 0) { if (rifiutato) write(f, "1", 1); close(f); }
+    gt_on = 1; gt_t = t_ms;
+}
+static void gt_tick(void)
+{
+    static char b[2300], c[2300]; char *e;
+    if (!gt_on) return;
+    if (exists(GT_VUOLE)) { if (t_ms - gt_t > 45000) gt_manda("G - AppStorEight non risponde\n"); return; }
+    b[0] = 0; rdfile(GT_ECCO, b, sizeof b); if ((e = strchr(b, '\n'))) *e = 0;
+    if (!strncmp(b, "OK ", 3)) snprintf(c, sizeof c, "G %ld %s\n", (long)imax(1, (num(b + 3) - t_ms) / 1000), skip(b + 3, 1)); else snprintf(c, sizeof c, "G - %s\n", !strncmp(b, "ERR ", 4) ? b + 4 : "Non riesco ad avere il permesso di Google");
+    gt_manda(c); memset(b, 0, sizeof b); memset(c, 0, sizeof c);
+}
+
+// La casella dell'account Google si vede finche' quell'account resta collegato, e per la Posta: scollegandolo i messaggi spariscono anche da qui, e il servizio si ferma
+static int gt_ko; static long gt_v; static char gt_ind[160];           // gt_ko: 1 = non e' collegato, 2 = ce n'e' un altro; gt_ind: l'indirizzo di questa casella, vuoto se non usa l'account
+static void gt_casella(void)                    // la casella e' cambiata, o e' la prima volta che si guarda
+{
+    static char b[1400]; char *p, *e; gt_v = gt_ko = 0; gt_ind[0] = b[0] = 0; rdfile(PO_CONF, b, sizeof b);
+    if (strstr(b, "\ngoogle=1\n") && (p = strstr(b, "\nindirizzo="))) { p += 11; if ((e = strchr(p, '\n'))) *e = 0; strlcpy(gt_ind, p, sizeof gt_ind); }
+    memset(b, 0, sizeof b);
+}
+static void gt_guarda(void);
+
 // ---------------------------------------------------------- il servizio
-static void po_down(void) { if (po_in >= 0) close(po_in); if (po_ev >= 0) close(po_ev); po_in = po_ev = -1; po_load = ms_want = po_prog = 0; at_i = -1; at_fw = 0; }
+static void po_down(void) { gt_via(); if (po_in >= 0) close(po_in); if (po_ev >= 0) close(po_ev); po_in = po_ev = -1; po_load = ms_want = po_prog = 0; at_i = -1; at_fw = 0; }
 static void po_stop(void) { if (po_pid) kill(po_pid, SIGTERM); po_pid = 0; po_down(); }
 static int po_start(const char *conf)
 {
@@ -58,7 +96,7 @@ static void po_L(char *c, int n) { snprintf(c, n, "L %d %d %s\n", po_k, po_want,
 static void po_cmd(const char *s)
 {
     char c[120]; int was = po_pid;
-    if (!po_start(PO_CONF)) return;
+    if (gt_ko || !po_start(PO_CONF)) return;
     if (!was && strchr("RVUDHAS", s[0])) { po_L(c, sizeof c); write(po_in, c, strlen(c)); }      // appena acceso: prima la cartella giusta
     write(po_in, s, strlen(s));
 }
@@ -67,7 +105,7 @@ static void po_new(void) { char s[32]; snprintf(s, sizeof s, "N %lu\n", po_lastu
 static void po_refresh(void)                    // l'elenco della cartella aperta, di nuovo dal server
 {
     char c[120]; int was = po_pid;
-    if (po_acc <= 0) return;
+    if (po_acc <= 0 || gt_ko) return;
     po_err[0] = 0; po_L(c, sizeof c); if (was) po_cmd(c); else if (po_start(PO_CONF)) write(po_in, c, strlen(c)); po_load = po_pid != 0; if (!po_k) po_new();
     if (scr == S_MAIL) inval_all();
 }
@@ -140,7 +178,9 @@ static void po_search(void)
 }
 static void po_open(void)
 {
+    if (po_acc < 0) gt_casella();
     po_acc = exists(PO_CONF); if (!po_acc) { ac_open(); return; }
+    gt_guarda();
     po_pick = po_sel = 0; if (po_sf) { po_sf = po_srch = 0; po_n = 0; }
     go(S_MAIL); if (!po_fn) po_folders(); if (!po_n) po_read(); po_refresh();
 }
@@ -165,6 +205,7 @@ static void po_event(char *l)
     case 'i':
         cp_busy = 0; cp_drop(); say("Messaggio spedito"); inval(0, 0, W, TOPH); if (scr == S_MAIL) inval_all(); break;
     case 't': ac_ok(); break;
+    case 'g': gt_chiedi(*s == '1'); break;
     case 'n': {
         int n; unsigned long nx = num(skip(s, 1)); static char t[96]; nw_fields(s, f, 3); n = atoi(skip(f[0], 2)); i = po_unread; po_unread = atoi(f[0]);
         if (nx) po_lastu = nx - 1;
@@ -199,14 +240,14 @@ static void po_tick(void)
         for (s = b; (e = strchr(s, '\n')); s = e + 1) { *e = 0; po_event(s); }
         n -= s - b; memmove(b, s, n); if (n == (int)sizeof b - 1) n = 0;
     }
-    if (cp_dirty && t_ms - cp_t > 1500) cp_save();
+    gt_tick(); if (cp_dirty && t_ms - cp_t > 1500) cp_save();
     if (t_ms - wt < 1000) return;
     wt = t_ms; w = wifi_on();
     if (PO_SCR || cp_busy || ac_busy || at_i >= 0) po_used = t_ms;
-    if (po_acc < 0) { po_acc = exists(PO_CONF); po_chk = t_ms - PO_CHECK + imin(60000, PO_CHECK); }                  // un minuto dopo l'accensione
+    if (po_acc < 0) { gt_casella(); po_acc = exists(PO_CONF); po_chk = t_ms - PO_CHECK + imin(60000, PO_CHECK); }                  // un minuto dopo l'accensione
     if (po_pid && w != po_wifi && !cp_busy && !ac_busy) { po_stop(); if (scr == S_MAIL) po_refresh(); }             // il Wi-Fi si e' acceso o spento
     else if (po_pid && t_ms - po_used > PO_IDLE) { po_stop(); if (!rt_by(B_POSTA)) dir_clean(PO_AT); }           // aperti in un'altra app, da cui si puo' tornare qui: restano
-    if (po_acc > 0 && w && !ac_busy && t_ms - po_chk > (scr == S_MAIL ? imin(120000, PO_CHECK) : PO_CHECK)) { r = po_pid; po_new(); if (!r) po_used = t_ms - PO_IDLE + 20000; }
+    gt_guarda(); if (po_acc > 0 && w && !ac_busy && !gt_ko && t_ms - po_chk > (scr == S_MAIL ? imin(120000, PO_CHECK) : PO_CHECK)) { r = po_pid; po_new(); if (!r) po_used = t_ms - PO_IDLE + 20000; }
 }
 static void po_reaped(int pid)
 {
@@ -488,6 +529,7 @@ static int cp_check(int i)                      // gli indirizzi del campo i van
 static void cp_send(void)
 {
     int n, i, fd; char v[64];
+    if (gt_ko) { say("Prima collega l'account Google: il messaggio resta qui"); return; }
     if (!cp_check(0) || !cp_check(1)) return;
     if (!cp_to[0] && !cp_cc[0]) { say("Scrivi a chi mandarlo"); fm_focus(0, -1); return; }
     if (at_fw || (at_i >= 0 && at_do == 3)) { say("Un momento: gli allegati stanno ancora arrivando"); return; }
@@ -556,7 +598,8 @@ static const char *ac_note(void)
 {
     char d[80]; int i = ac_dom(d, sizeof d), c = i >= 0 ? ac_p[i].note : strchr(d, '.') ? '?' : 0;
     switch (c) {
-    case 'g': return "Gmail vuole una «password per le app», non quella solita: si crea da myaccount.google.com/apppasswords, con la verifica in due passaggi attiva.";
+    case 'g': return gl_sa() ? "Gmail vuole una «password per le app», da myaccount.google.com/apppasswords. Oppure niente password: si collega l'account Google in AppStorEight, alla voce Account." :
+        "Gmail vuole una «password per le app», non quella solita: si crea da myaccount.google.com/apppasswords, con la verifica in due passaggi attiva.";
     case 'y': return "Yahoo vuole una «password per le app», non quella solita: si crea nelle impostazioni di sicurezza dell'account.";
     case 'i': return "iCloud vuole una «password specifica per le app», non quella solita: si crea da account.apple.com, alla voce Accesso e sicurezza.";
     case 'l': return "Se hai attivato la Password Sicura serve una «password per le app»: si crea in Gestione Account, alla voce Sicurezza.";
@@ -583,47 +626,73 @@ static void ac_load(void)
 {
     static char b[1400]; char *l, *e, *v; int i;
     b[0] = 0; for (i = 0; i < 6; i++) ac_v[i][0] = 0;
-    rdfile(PO_CONF, b, sizeof b);
+    rdfile(PO_CONF, b, sizeof b); ac_g = strstr(b, "\ngoogle=1\n") != 0;
     for (l = b; *l; l = e) { if ((e = strchr(l, '\n'))) *e++ = 0; else e = l + strlen(l); if ((v = strchr(l, '='))) { *v++ = 0; for (i = 0; i < 6; i++) if (!strcmp(l, ac_k[i])) strlcpy(ac_v[i], v, 160); } }
 }
-static void ac_open(void)
+static void ac_campi(void)                      // con l'account Google resta da scrivere solo il nome
 {
     static const char *const l[6][2] = {{"Nome", "come lo vede chi riceve"}, {"Indirizzo", "nome@esempio.it"}, {"Password", ""}, {"Utente", "come l'indirizzo"}, {"Posta in arrivo", "server IMAP"}, {"Posta in uscita", "server SMTP"}}; int i;
-    go(S_MACC); ac_load(); ac_auto = !ac_v[4][0]; fm_lw = 170; for (i = 0; i < 6; i++) fm_add(ac_v[i], 160, l[i][0], l[i][1], i == 2 ? FM_PW : i ? FM_ASC : FM_NAME);
+    fm_clear(); fm_lw = 170; for (i = 0; i < (ac_g ? 1 : 6); i++) fm_add(ac_v[i], 160, l[i][0], l[i][1], i == 2 ? FM_PW : i ? FM_ASC : FM_NAME);
     inval_all();
+}
+static void ac_open(void) { go(S_MACC); ac_load(); ac_auto = !ac_v[4][0]; ac_campi(); }
+static int ac_manca(void)                       // 1 = manca qualcosa: si dice che cosa
+{
+    char d[80]; int k = ac_dom(d, sizeof d);
+    if (!strchr(d, '.')) { say("Scrivi l'indirizzo di posta"); fm_focus(1, -1); return 1; }
+    if (k >= 0 && ac_p[k].note == 'o' && !ac_v[4][0]) { say("Questa casella qui non si può usare"); return 1; }
+    if (!ac_v[2][0]) { say("Scrivi la password"); fm_focus(2, -1); return 1; }
+    if (!ac_v[4][0] || !ac_v[5][0]) { say("Mancano i nomi dei server"); fm_focus(ac_v[4][0] ? 5 : 4, -1); return 1; }
+    return 0;
 }
 static void ac_try(void)
 {
-    char b[1200], d[80]; int i, n = 0, fd, k = ac_dom(d, sizeof d); char *p;
+    char b[1200], *p; int i, n = 0, fd;
     for (i = 0; i < 6; i++) for (p = ac_v[i] + strlen(ac_v[i]); p > ac_v[i] && p[-1] == ' ';) *--p = 0;
     if (ac_busy) return;
     if (cp_busy) { say("Un momento: sto spedendo un messaggio"); return; }
-    if (!strchr(d, '.')) { say("Scrivi l'indirizzo di posta"); fm_focus(1, -1); return; }
-    if (k >= 0 && ac_p[k].note == 'o' && !ac_v[4][0]) { say("Questa casella qui non si può usare"); return; }
-    if (!ac_v[2][0]) { say("Scrivi la password"); fm_focus(2, -1); return; }
-    if (!ac_v[4][0] || !ac_v[5][0]) { say("Mancano i nomi dei server"); fm_focus(ac_v[4][0] ? 5 : 4, -1); return; }
+    if (!ac_g && ac_manca()) return;
     for (i = 0; i < 6; i++) n += snprintf(b + n, sizeof b - n, "%s=%s\n", ac_k[i], ac_v[i]);
+    if (ac_g) n += snprintf(b + n, sizeof b - n, "google=1\n");
     po_stop(); unlink(PO_PROVA); fd = open(PO_PROVA, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600); if (fd >= 0) { write(fd, b, n); close(fd); }
     if (!po_start(PO_PROVA)) return;
     write(po_in, "T\n", 2); ac_busy = 1; fm_on = -1; shift = 0; inval_all();
+}
+static void ac_google(void)                     // la casella dell'account collegato in AppStorEight: si prova subito
+{
+    if (ac_busy) return;
+    if (ac_g || !gl_c_e("posta")) { gl_apri(); return; }
+    if (!strchr(gl_chi, '@')) { say("Non so l'indirizzo: collega di nuovo l'account"); return; }
+    strlcpy(ac_v[1], gl_chi, 160); ac_v[2][0] = ac_v[3][0] = 0; strcpy(ac_v[4], "imap.gmail.com"); strcpy(ac_v[5], "smtp.gmail.com"); ac_g = 1; ac_campi(); ac_try();
 }
 static void ac_forget(void)                     // l'elenco e i messaggi di un altro account
 { dir_clean(PO_DIR); dir_clean(PO_AT); po_n = po_tot = po_fn = po_unread = po_k = po_srch = po_sf = po_sel = 0; po_lastu = 0; po_want = 50; ms.uid = 0; sc_mail.pos = 0; }
 static void ac_ok(void)
 {
     char a[160]; int same;
-    ac_busy = 0; ac_load(); strcpy(a, ac_v[1]); my_syscall2(__NR_rename, PO_PROVA, PO_CONF); ac_load(); same = a[0] && !strcmp(a, ac_v[1]); po_acc = 1;
+    ac_busy = 0; ac_load(); strcpy(a, ac_v[1]); my_syscall2(__NR_rename, PO_PROVA, PO_CONF); ac_load(); same = a[0] && !strcmp(a, ac_v[1]); po_acc = 1; gt_casella();
     if (!same) ac_forget();
     if (scr == S_MACC) { go(S_MAIL); po_refresh(); }
     say("Account collegato");
 }
 
+static void gt_guarda(void)
+{
+    int k = gt_ko; if (!gt_ind[0] || cp_busy || ac_busy || !gl_nuovo("chi", &gt_v)) return;
+    gt_ko = !gl_c_e("posta") ? 1 : eqi(gt_ind, gl_chi) ? 0 : 2; if (k == gt_ko) return;
+    if (gt_ko && !k) { po_stop(); ac_forget(); if (scr == S_READ && MS_ON) go(S_MAIL); }
+    if (!gt_ko) { po_chk = t_ms - PO_CHECK; if (scr == S_MAIL) po_refresh(); }
+    if (scr == S_MAIL) inval_all(); else if (scr == S_HOME) inval_btn(B_POSTA);
+}
+
 // ---------------------------------------------------------- schermate
 static int po_rows(void) { return po_pick ? po_fn : po_n + (po_n && !po_srch && po_tot > po_n && po_n < PO_MAX); }
 #define PO_RH (po_pick ? 56 : PO_ROW)
+#define GT_Y (TOPH + (NAVY - TOPH) / 2 - 160)
 static void po_layout(void)
 {
     static char lab[40]; int i, x, w, h = (fm_on >= 0 ? KBY : NAVY) - 8 - PO_Y, n = po_rows(), ns = po_nsel(), un = 0;
+    if (gt_ko) { nav(B_POACC, 864, 152, ST_TXT, SY_account_circle " Account"); add(gt_ko == 1 ? B_ACG : B_POACC, W / 2 - 110, GT_Y + 230, 220, 48, ST_ACC, gt_ko == 1 ? "Collega" : "Vai all'account"); sc_mail.max = sc_mail.pos = 0; return; }
     if (po_sf) { if (!fm_k) fm_add(po_q, sizeof po_q, SY_search, "Cerca nei messaggi di questa cartella", FM_TEXT); fm_place(0, 12, TOPH + 8, W - 24); }
     else {
         for (i = 0, x = 12; i < imax(1, po_fn); i++) {
@@ -647,6 +716,11 @@ static void po_layout(void)
 static void po_draw(void)
 {
     int i, y, h = (fm_on >= 0 ? KBY : NAVY) - 8 - PO_Y, n = po_rows(), sy0 = cy0, sy1 = cy1, sent = po_kind(po_k) == 'S' && !po_srch; char d[24];
+    if (gt_ko) {
+        static char s[460]; empty(GT_Y, SY_account_circle, gt_ko == 1 ? "Account Google non collegato" : "C'è un altro account Google", 0);
+        snprintf(s, sizeof s, gt_ko == 1 ? "Questa casella (%s) si legge con l'account: collegalo di nuovo e la posta torna. Per usarne un'altra, togli questa da Account." : "Questa casella è di %s, ma adesso è collegato un altro account. Togli questa casella, e poi scegli quella nuova.", gt_ind);
+        para(&f_txt, W / 2 - 240, GT_Y + 134, 480, s, C(ON_SURFACE_VAR)); return;
+    }
     if (po_sf) fm_draw();
     if (!n) {
         empty(PO_Y + h / 2 - (fm_on >= 0 ? 80 : 110), po_load ? SY_sync : po_err[0] ? SY_error : po_srch ? SY_search_off : po_sf ? SY_search : SY_inbox, po_load ? po_srch ? "Cerco..." : "Carico la posta..." : po_err[0] ? "La posta non arriva" : po_srch ? "Nessun messaggio trovato" : po_sf ? "Che cosa cerchi?" : "Nessun messaggio",
@@ -692,6 +766,7 @@ static const char *po_title(char *b, int n)
 {
     char p[24]; int k; p[0] = 0;
     if (scr == S_MACC) return "Account di posta";
+    if (scr == S_MAIL && gt_ko) return "Posta";
     if (scr == S_COMP) { snprintf(b, n, "%s%s", cp_kind == 3 ? "Inoltro" : cp_ruid ? "Risposta" : "Nuovo messaggio", cp_dirty || n_dirty ? "  •" : ""); return b; }
     if (po_prog > 0) snprintf(p, sizeof p, " %d%%", po_prog);
     if (at_i >= 0) snprintf(b, n, "Scarico l'allegato%s", p[0] ? p : "...");
@@ -745,15 +820,25 @@ static void cp_layout(void)
     nav(B_NUNDO, 784, 114, nu_k ? ST_TXT : ST_DIS, SY_undo " Annulla"); nav(B_NKBD, 906, 110, kb_on() ? ST_NORM : ST_TXT, SY_keyboard " Tasti");
     n_emb = cp_top(); n_size();
 }
+// Senza un account, in cima si propone quello di Google; quando si scrive i campi salgono, che ci stiano tutti sopra la tastiera
+static int ac_gcard(void) { return !ac_g && po_acc <= 0 && fm_on < 0 && gl_sa(); }
+static int ac_y0(void) { return TOPH + (ac_gcard() ? 108 : 14); }
 static void ac_layout(void)
 {
-    int i, h = PORT ? 58 : 52;
-    for (i = 0; i < 6; i++) fm_place(i, 12, TOPH + 14 + i * h, W - 24);
+    int i, h = PORT ? 58 : 52, c;
+    if (ac_g) add(B_ACG, W - 24 - 172, TOPH + 14 + h + 20, 160, 48, ac_busy ? ST_OFF : ST_NORM, "AppStorEight");
+    if (ac_gcard()) { c = gl_c_e("posta"); add(B_ACG, W - 24 - 172, TOPH + 24, 160, 48, ac_busy ? ST_OFF : ST_ACC, c ? "Usa questo" : "Collega"); }
+    for (i = 0; i < fm_k; i++) fm_place(i, 12, ac_y0() + i * h, W - 24);
     nav(B_ACSAVE, 292, 190, ac_busy ? ST_NORM : ST_ACC, ac_busy ? SY_sync " Provo..." : SY_check " Prova e salva"); if (po_acc > 0) nav(B_ACDEL, 816, 200, ac_busy ? ST_DIS : ST_TXT, SY_delete " Togli l'account");
 }
 static void ac_draw(void)
 {
-    int y = TOPH + 14 + 6 * (PORT ? 58 : 52) + 14;
+    int y = ac_y0() + 6 * (PORT ? 58 : 52) + 14; const char *s;
+    if (ac_g) {
+        s = !gl_c_e("posta") ? "In AppStorEight questo account non è più collegato: collegalo di nuovo e la posta torna, oppure togli la casella da qui." : !eqi(gl_chi, ac_v[1]) ? "In AppStorEight adesso è collegato un altro account. Per leggere la sua posta togli questa casella, e poi scegli quello." : "Il permesso l'hai dato a Google in AppStorEight, e qui non c'è nessuna password. Per toglierlo, o per cambiare account, vai lì.";
+        y = TOPH + 14 + (PORT ? 58 : 52); fm_draw(); card(12, y, W - 24, 100 + para_h(&f_txt, W - 64, s)); item(-1, 20, y + 12, W - 224, 64, SY_account_circle, TN_MAIN, "Account Google", ac_v[1], 0, 0); para(&f_txt, 32, y + 84, W - 64, s, C(ON_SURFACE_VAR)); return;
+    }
+    if (ac_gcard()) { card(12, TOPH + 8, W - 24, 80); item(-1, 20, TOPH + 16, W - 224, 64, SY_account_circle, TN_MAIN, "Con l'account Google", gl_c_e("posta") ? gl_chi : PORT ? "Gmail, senza una password a parte" : "Per leggere Gmail senza una password a parte: si collega in AppStorEight", 0, 0); }
     fm_draw(); if (fm_on >= 0 && KBY < y + 60) return;
     y = notice(12, y, W - 24, ac_warn() ? SY_warning : SY_info, ac_warn() ? TN_WARN : TN_PLAIN, ac_note());
     if (fm_on < 0) para(&f_txt, 28, y + 16, W - 56, "Funziona con tutte le caselle che si leggono in IMAP. I server si riempiono da soli scrivendo l'indirizzo: di solito non vanno toccati.", C(ON_SURFACE_VAR));
@@ -775,6 +860,7 @@ static void ml_field(int i)                     // il campo i e' cambiato; -1 = 
 static int ml_action(int id)
 {
     char n[260], a[260]; int i;
+    if (id == B_ACG) { if (scr == S_MAIL) gl_apri(); else ac_google(); return 1; }
     if (id >= B_ROW) { i = id - B_ROW; if (scr == S_MAIL) po_row(i); else if (scr == S_COMP) cp_unatt(i); else if (scr == S_READ && MS_ON && i >= 3000) ms_atap(i - 3000); else return 0; return 1; }
     switch (id) {
     case B_POSTA: po_open(); break;
@@ -815,7 +901,7 @@ static int ml_confirm(int act)
     else if (act == B_CPNEW) { cp_drop(); if (scr == S_COMP) { nl = nc = n_dirty = 0; } cp_start(cp_kind, cp_pt); }
     else if (act == B_CPSEND) { cp_nosub = 1; cp_send(); }
     else if (act == B_CPDEL) { nl = nc = n_dirty = 0; n_wrap(); cp_drop(); cp_exit(); say("Messaggio buttato"); }
-    else if (act == B_ACDEL) { po_stop(); unlink(PO_CONF); ac_forget(); po_acc = 0; ac_open(); say("Account tolto"); }
+    else if (act == B_ACDEL) { po_stop(); unlink(PO_CONF); gt_casella(); ac_forget(); po_acc = 0; ac_open(); say("Account tolto"); }
     else return 0;
     return 1;
 }

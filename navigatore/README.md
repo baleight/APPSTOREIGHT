@@ -33,7 +33,10 @@ Quando chiudi l'app, si chiude anche Chrome; le schede si ritrovano la volta dop
 
 È facoltativo. In AppStorEight tocca **Account**, poi **Entra**: si apre la pagina di Google, e da lì in poi Gmail, YouTube, Drive, Calendar e gli altri
 siti di Google ti riconoscono. La password la leggono solo Chrome e Google: all'iPad arriva l'immagine della pagina, e il programma del PC guarda solo
-**se** c'è un accesso, mai i suoi dati. Le altre app dell'iPad (Posta, Agenda, YouTube...) per ora non usano questo accesso.
+**se** c'è un accesso, mai i suoi dati.
+
+**Posta, Agenda e Contatti** non usano questo accesso: per loro si dà a Google un permesso a parte, una volta sola, e poi il PC non serve più. I passi sono in
+[GOOGLE.md](GOOGLE.md).
 
 ## Sicurezza e dati personali
 
@@ -55,6 +58,6 @@ account Google vero, l'audio a orecchio, le dita vere, e i PC con una distribuzi
 
 ## Come funziona
 
-`schermo.py` è un piccolo schermo Wayland che esiste solo per Chrome: raccoglie quello che disegna e gli passa tocchi e testo. `navigatore.py` manda all'iPad
+`consenso.py` chiede a Google il permesso per le altre app e lo passa all'iPad, senza tenerlo. `schermo.py` è un piccolo schermo Wayland che esiste solo per Chrome: raccoglie quello che disegna e gli passa tocchi e testo. `navigatore.py` manda all'iPad
 i pezzi cambiati come JPEG, prima alla svelta e poi nitidi. Sull'iPad li riceve `nv.c`, dentro una gabbia che non vede i tuoi documenti; in cima a quel file è
 scritto che cosa si dicono. L'app che si tocca è in `app/navigatore/`.

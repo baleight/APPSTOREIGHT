@@ -69,7 +69,7 @@ static int c_avvia(void)
 static void c_sequenza(void)                    // che foto, e in che ordine: si comincia dalla prima
 {
     char c[300]; int i; c_cmd("X\n"); for (i = 0; i < al_n; i++) if (al[i].si) { snprintf(c, sizeof c, "+ %s\n", al[i].path); c_cmd(c); }
-    snprintf(c, sizeof c, "V %d %u\n", opz[O_CASO], (unsigned)(wall() * 1000 + t_ms)); c_cmd(c);
+    snprintf(c, sizeof c, "V %d %u\n", opz[O_CASO], (unsigned)wall() * 1000 + (unsigned)t_ms); c_cmd(c);
 }
 
 // ---- le foto a tutto schermo

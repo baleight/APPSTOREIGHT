@@ -109,6 +109,7 @@ static void ic_file(const char *p)
     if (!added && !had && !gone) { say(full ? "L'Agenda è piena" : old ? "Sono impegni già passati" : cancel ? "Un impegno annullato, che non c'è in Agenda" : "Qui dentro non ci sono impegni"); return; }
     ag_go(first < 0 ? today() : first); ag_edit = 0; go(S_AGENDA);
     if (first >= 0) for (i = 0; i < ag_n; i++) if (AG[i].day == first && !strcmp(AG[i].t, uno)) ag_sel = i;       // scelto: si legge per intero
+    ag_vedi();
     if (added) snprintf(m_, sizeof m_, added == 1 ? "Impegno aggiunto" : "%d impegni aggiunti", added);
     else strcpy(m_, gone ? "Impegno annullato: tolto dall'Agenda" : "C'era già");
     say(m_);

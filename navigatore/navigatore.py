@@ -5,6 +5,7 @@
     navigatore.py installa    lo fa partire da solo, con la tua sessione;  navigatore.py togli: non piu'
     navigatore.py controlla   dice se su questo PC manca qualcosa
     navigatore.py dimentica   cancella accessi, cookie, cronologia e schede di questo browser
+    navigatore.py google      per usare il tuo account Google anche in Posta, Agenda, Contatti e YouTube: dice che cosa serve
 
 L'iPad ha 256 MB di memoria: un browser di oggi non ci sta. Cosi' Chrome gira qui, in uno schermo privato (schermo.py) che sul PC non si vede, e
 l'iPad gli fa da schermo, dita e tastiera. Ha un profilo suo, separato da quello del Chrome che usi sul PC, e sta in un recinto (bubblewrap): dei
@@ -12,7 +13,9 @@ file del PC vede solo la cartella degli scaricamenti dell'iPad.
 Passa tutto dal cavo USB: e' questo programma che si collega all'iPad (192.168.7.2, porta 3132), mai il contrario. Dall'iPad accetta solo tocchi,
 testo, tasti e indirizzi http. Che cosa si dicono e' scritto all'inizio di nv.c.
 Servono Linux, Python 3.10, Google Chrome (o Chromium), bubblewrap, libpixman e libturbojpeg.  GPL-2.0 o successiva."""
-import collections, fcntl, json, os, re, select, shutil, signal, socket, sqlite3, struct, subprocess, sys, time
+import collections, fcntl, json, os, queue, re, select, shlex, shutil, signal, socket, sqlite3, struct, subprocess, sys, time
+if (QUI := os.path.dirname(os.path.abspath(__file__))) not in sys.path: sys.path.insert(0, QUI)          # con python3 -I non c'e'
+import consenso
 
 IPAD, PORTA, VERSIONE = "192.168.7.2", 3132, 1
 DATI = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "navigatore")
@@ -24,7 +27,7 @@ CW, CH, QUIETE = 128, 64, .2                    # le caselle in cui si ricorda d
 BROWSER = [("/opt/google/chrome/chrome", "/etc/opt/chrome"), ("/usr/lib/chromium/chromium", "/etc/chromium"), ("/usr/lib64/chromium-browser/chromium-browser", "/etc/chromium"), ("/usr/lib/chromium-browser/chromium-browser", "/etc/chromium")]
 ETC = ["resolv.conf", "hosts", "nsswitch.conf", "ssl", "ca-certificates", "ca-certificates.conf", "pki", "fonts", "ld.so.cache", "ld.so.conf", "ld.so.conf.d", "gtk-3.0", "gai.conf", "host.conf", "mime.types", "alternatives"]
 CRITERI = {     # le regole che Chrome segue (chrome://policy): valgono solo per questo, perche' il file si vede solo dentro il recinto
-    "URLBlocklist": ["file://*", "devtools://*", "localhost", "127.0.0.1", "0.0.0.0", "[::1]", "192.168.7.1", "192.168.7.2"], "LocalNetworkAccessBlockedForUrls": ["*"], "DeveloperToolsAvailability": 2, "RemoteDebuggingAllowed": False, "BackgroundModeEnabled": False,
+    "URLBlocklist": ["file://*", "devtools://*", "localhost", "127.0.0.1", "0.0.0.0", "[::1]", "192.168.7.1", "192.168.7.2"], "URLAllowlist": [f"http://127.0.0.1:{p}" for p in consenso.PORTE], "LocalNetworkAccessBlockedForUrls": ["*"], "DeveloperToolsAvailability": 2, "RemoteDebuggingAllowed": False, "BackgroundModeEnabled": False,
     "SyncDisabled": True, "BrowserSignin": 0, "PasswordManagerEnabled": False, "ExtensionInstallBlocklist": ["*"], "DefaultGeolocationSetting": 2, "DefaultNotificationsSetting": 2, "AudioCaptureAllowed": False, "VideoCaptureAllowed": False,
     "ScreenCaptureAllowed": False, "DefaultWebUsbGuardSetting": 2, "DefaultWebHidGuardSetting": 2, "DefaultSerialGuardSetting": 2, "DefaultWebBluetoothGuardSetting": 2, "PrintingEnabled": False, "MetricsReportingEnabled": False,
     "PromptForDownloadLocation": False, "DownloadDirectory": "/scaricati", "DefaultBrowserSettingEnabled": False, "RestoreOnStartup": 1, "PromotionsEnabled": False, "BrowserGuestModeEnabled": False, "BrowserAddPersonEnabled": False,
@@ -140,7 +143,7 @@ class Chrome:
         s._preferenze(); amb = {"HOME": "/casa", "PATH": "/usr/bin:/bin", "LANG": os.environ.get("LANG", "it_IT.UTF-8"), "XDG_RUNTIME_DIR": "/corsa", "WAYLAND_DISPLAY": "/corsa/schermo", "GTK_THEME": "Adwaita:dark" if scuro else "Adwaita"}
         if os.environ.get("TZ"): amb["TZ"] = os.environ["TZ"]
         if s.uscita: amb.update(PULSE_SERVER="unix:/corsa/suono", PULSE_SINK=s.uscita)
-        a = [prog, "--user-data-dir=/profilo"] + OPZIONI + (["--force-dark-mode"] if scuro else []) + ([] if s.uscita else ["--mute-audio"]) + os.environ.get("NAVIGATORE_OPZIONI", "").split() + ([url] if url else [])
+        a = [prog, "--user-data-dir=/profilo"] + OPZIONI + (["--force-dark-mode"] if scuro else []) + ([] if s.uscita else ["--mute-audio"]) + shlex.split(os.environ.get("NAVIGATORE_OPZIONI", "")) + ([url] if url else [])
         with open(os.path.join(DATI, "chrome.log"), "wb") as log: s.p = subprocess.Popen(s.recinto(etc) + a, env=amb, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
         s.nato = time.monotonic(); s.finire = 0
     def _preferenze(s):                         # se l'ultima volta e' stato interrotto (la corrente, il PC spento) riapre le schede senza chiedere; i file da mandare a un sito si cercano fra gli scaricati
@@ -197,7 +200,7 @@ def scheda_usb():                               # la rete del cavo: (nome, indir
 
 class Navigatore:
     def __init__(s, dove=None):
-        s.dove, s.ipad, s.S, s.D, s.chrome, s.suono, s.copione = dove, None, None, None, None, Suono(), None
+        s.dove, s.ipad, s.S, s.D, s.chrome, s.suono, s.copione = dove, None, None, None, None, Suono(), None; s.consenso = None; s.esiti = queue.SimpleQueue(); s.campana = os.pipe()
         s.basta = s.riparti = False; s.vede = False; s.volo = 0; s.riprova = s.battuto = s.sparito = s.guardato = 0; s.buf = b""; s.appunti = s.torna = s.biscotti = None; s.menu_era = False; s.indietro = 0; s.nostro = False; s.google = "0"; s.W, s.H, s.scuro, s.tinta = 1024, 676, False, ""; s.visti = None; s.aspetta = s.t_volo = 0; s.conti = [0, 0, 0, 0.]; s.partiti = collections.deque(maxlen=4); s.t_conti = 0
 
     # ---- la presa
@@ -253,6 +256,7 @@ class Navigatore:
         elif c == "s": w, h = a.split(); s.W, s.H = max(320, min(1024, int(w))), max(320, min(1024, int(h))); S and S.ridimensiona(s.W, s.H); s.D and s.D.scorda()
         elif c == "v": s.visibile(a == "1")
         elif c == "o": s.apri(a)
+        elif c == "g": s.chiedi_google(a)
         elif c == "q": s.chrome and s.chrome.saluta()
     def tasto(s, nome):                         # "intero" fa come F11; ma se a tutto schermo ci e' andato il sito (un video), si esce con Esc
         if nome == "intero" and s.S.pieno() and not s.nostro: nome = "esc"
@@ -339,6 +343,29 @@ class Navigatore:
                 s.manda("W", s.google)
             return
 
+    # ---- il permesso di Google per le altre app dell'iPad: vedi consenso.py
+    def chiedi_google(s, a):                    # "?": e' tutto pronto? Senno' per che cosa: posta,agenda...
+        cl = consenso.cliente()
+        if a == "?": s.manda("O", "pronto" if cl else "manca"); return
+        if not cl: s.manda("O", "manca"); return
+        cose = [x for x in consenso.COSE if x in a.split(",")]; s.consenso and s.consenso.chiudi(); s.consenso = None
+        if not cose: return
+        try: s.consenso = consenso.Consenso(cl, cose, s.esito_google)
+        except OSError: s.manda("O", "no Sul PC non c'è una porta libera: chiudi il Navigatore e riprova"); return
+        s.apri(s.consenso.indirizzo())
+    def esito_google(s, *r): s.esiti.put(r); os.write(s.campana[1], b"!")         # da un altro filo: la campana sveglia il giro
+    def arrivato_google(s):
+        os.read(s.campana[0], 99)
+        while not s.esiti.empty():
+            c, errore, d = s.esiti.get(); c.fine = time.monotonic() + 15           # la pagina che dice com'e' andata
+            if errore: s.manda("O", "no " + errore); continue
+            s.manda("O", " ".join(("si", d["cliente"], d["segreto"], d["gettone"], ",".join(d["cose"]), d["indirizzo"])))       # se intanto l'iPad e' andato via si perde, e si rifa'
+            if s.ipad and s.S and not s.copione: s.copione = s._fatto(); s.aspetta = 0
+    def _fatto(s):                              # l'iPad torna su AppStorEight da solo: la pagina non serve piu'
+        S = s.S; bene = lambda: S.titolo.startswith(consenso.TITOLO); yield bene, 8
+        yield None, 2.5
+        if bene(): S.comando("chiudi")
+
     # ---- il giro
     def lavora(s, ora):
         c = s.chrome
@@ -346,6 +373,7 @@ class Navigatore:
         if c and c.finire and ora > c.finire: c.p.kill(); return
         if not s.S: return
         if s.copione: s.passo()
+        if s.consenso and ora > s.consenso.fine: s.consenso.chiudi(); s.consenso = None
         # Chrome disegna gli avvisi di un sito dentro la sua finestra: da qui non si vedono. Ma finche' ce n'e' uno la pagina non cambia: se "Indietro" non ha mosso niente nella barra, si chiude quello
         if s.indietro and ora - s.indietro > .6:
             if s.S.barra < s.indietro and not s.S.pieno(): s.S.comando("esc")
@@ -376,9 +404,10 @@ class Navigatore:
             ora = time.monotonic()
             if s.basta and s.chrome: s.chrome.saluta()
             if not s.ipad and not s.basta and ora >= s.riprova: s.riprova = ora + 1; s.collega()
-            f = (s.S.descrittori() if s.S else []) + ([s.ipad.fileno()] if s.ipad else []) + ([s.suono.fd()] if s.suono.p else [])
+            f = (s.S.descrittori() if s.S else []) + ([s.ipad.fileno()] if s.ipad else []) + ([s.suono.fd()] if s.suono.p else []) + [s.campana[0]]
             for x in select.select(f, [], [], s.quanto(ora))[0]:
                 if s.ipad and x == s.ipad.fileno(): s.dall_ipad()
+                elif x == s.campana[0]: s.arrivato_google()
                 elif s.suono.p and x == s.suono.fd():
                     d = s.suono.leggi()
                     if d and s.ipad: s.manda("A", d)
@@ -432,6 +461,7 @@ def main():
     a = sys.argv[1:]
     if a == ["installa"] or a == ["togli"]: installa(a == ["installa"]); return
     if a == ["controlla"]: m = manca(); print("\n".join("Manca " + x for x in m) if m else f"C'e' tutto: {browser()[0]}, bubblewrap, le librerie e il suono."); raise SystemExit(bool(m))
+    if a and a[0] == "google": consenso.comando(a[1:]); return
     if a == ["dimentica"]:
         f = unico(); shutil.rmtree(os.path.join(DATI, "chrome"), ignore_errors=True); shutil.rmtree(os.path.join(DATI, "casa"), ignore_errors=True); print("Cancellati accessi, cookie, cronologia e schede. I file scaricati restano."); return
     if a and not (len(a) == 2 and a[0] == "--dove"): print(__doc__); return

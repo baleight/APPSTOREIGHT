@@ -2,7 +2,7 @@
  * per usare la sua curl e i suoi certificati.
  *   PROXY CARTELLA CONF
  * Resta acceso finche' l'app e' aperta, con un collegamento solo. CONF: righe "chiave=valore" (nome, indirizzo, utente,
- * password, imap, smtp).
+ * password, imap, smtp; google=1: al posto della password c'e' il permesso dell'account Google, dato in AppStorEight).
  * Comandi, uno per riga, dallo standard input; risposte sul descrittore 3; i testi in CARTELLA:
  *   L k n     i messaggi piu' recenti della cartella k (0 = in arrivo), fino a n -> "l k" quando CARTELLA/lista<k> e' pronta
  *             (di nuovo quando ci sono anche le anteprime) e "c" per l'elenco delle cartelle (CARTELLA/cartelle)
@@ -16,7 +16,10 @@
  *   T         prova l'accesso, in entrata e in uscita -> "t"
  *   N ultimo  quanti da leggere, e il piu' recente arrivato dopo l'uid "ultimo" -> "n da_leggere prossimo_uid nuovi\tda\toggetto"
  *   X         lascia perdere (un allegato in corso);   Q  fine
- * Se qualcosa non va: "e COMANDO motivo". GPL v2, come NetSurf. */
+ * Se qualcosa non va: "e COMANDO motivo".
+ * Con google=1, quando serve un gettone: "g 0", o "g 1" se quello di prima e' stato rifiutato. Risponde l'app, anche in mezzo ad altri comandi:
+ *   G SECONDI GETTONE   per quanto vale, e il gettone;   G - motivo   se non c'e'
+ * GPL v2, come NetSurf. */
 #include "testo.h"
 #include <poll.h>
 #include <stdarg.h>
@@ -29,9 +32,12 @@
 #define PO_FILE (12 << 20)	/* allegati */
 #define PO_FOLD 48
 #define PO_PRE 15		/* messaggi recenti preparati in anticipo */
+#ifndef PO_GETT
+#define PO_GETT 60		/* secondi: quanto si aspetta un gettone di Google */
+#endif
 
 static struct {
-	char nome[80], addr[120], user[120], pass[160], imap[120], smtp[120];
+	char nome[80], addr[120], user[120], pass[160], imap[120], smtp[120], google[4];
 	int iport, sport;
 } po_a;
 static const char *po_proxy, *po_dir;
@@ -110,7 +116,8 @@ static int po_conf(const char *path)
 {
 	static const struct { const char *k; char *v; size_t n; } key[] = {
 		{"nome", po_a.nome, sizeof po_a.nome}, {"indirizzo", po_a.addr, sizeof po_a.addr}, {"utente", po_a.user, sizeof po_a.user},
-		{"password", po_a.pass, sizeof po_a.pass}, {"imap", po_a.imap, sizeof po_a.imap}, {"smtp", po_a.smtp, sizeof po_a.smtp}};
+		{"password", po_a.pass, sizeof po_a.pass}, {"imap", po_a.imap, sizeof po_a.imap}, {"smtp", po_a.smtp, sizeof po_a.smtp},
+		{"google", po_a.google, sizeof po_a.google}};
 	char l[400], *q;
 	FILE *f = fopen(path, "r");
 	size_t i;
@@ -128,11 +135,104 @@ static int po_conf(const char *path)
 				snprintf(key[i].v, key[i].n, "%s", q);
 	}
 	fclose(f);
-	if (!po_a.user[0])
+	if (!po_a.user[0] || po_a.google[0])
 		snprintf(po_a.user, sizeof po_a.user, "%s", po_a.addr);
+	if (po_a.google[0] && !getenv("METEO_CA")) { /* un gettone di Google va solo a Google */
+		strcpy(po_a.imap, "imap.gmail.com");
+		strcpy(po_a.smtp, "smtp.gmail.com");
+	}
 	po_port(po_a.imap, &po_a.iport, 993);
 	po_port(po_a.smtp, &po_a.sport, 465);
 	return po_a.imap[0] && po_a.addr[0] ? 0 : -1;
+}
+
+/* ------------------------------------------------------------ comandi in arrivo */
+static char po_in[8192];
+static int po_ni, po_eof;
+static void po_feed(int ms)
+{
+	struct pollfd p = {0, POLLIN, 0};
+	if (po_eof || po_ni >= (int)sizeof po_in - 1 || poll(&p, 1, ms) <= 0)
+		return;
+	{
+		ssize_t r = read(0, po_in + po_ni, sizeof po_in - 1 - po_ni);
+		if (r <= 0)
+			po_eof = 1;
+		else
+			po_ni += r;
+		po_in[po_ni] = 0;
+	}
+}
+static int po_stop(void) /* l'utente ha cambiato idea? */
+{
+	po_feed(0);
+	return po_eof || !strncmp(po_in, "X\n", 2) || strstr(po_in, "\nX\n") != NULL;
+}
+
+/* ------------------------------------------------------------ l'account Google: un gettone al posto della password */
+static char po_tok[2100];
+static long po_tokf;	/* fino a quando vale, coi secondi di po_mono */
+static int po_rif;	/* quello di prima e' stato rifiutato */
+static long po_mono(void)
+{
+	struct timespec t;
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	return t.tv_sec;
+}
+static int po_gettone(void) /* ce n'e' uno buono in po_tok, o -1 col motivo */
+{
+	long fine = po_mono() + PO_GETT;
+
+	if (po_tok[0] && po_mono() < po_tokf)
+		return 0;
+	po_tok[0] = 0;
+	po_say("g %d", po_rif);
+	po_rif = 0;
+	while (!po_eof && po_mono() < fine) {
+		char *r = !strncmp(po_in, "G ", 2) ? po_in : strstr(po_in, "\nG "), *e;
+		if (r && *r == '\n')
+			r++;
+		if (!r || !(e = strchr(r, '\n'))) {
+			if (po_ni >= (int)sizeof po_in - 1)
+				break;
+			po_feed(200);
+			continue;
+		}
+		*e++ = 0;
+		if (r[2] == '-')
+			po_why("%s", r[3] == ' ' ? r + 4 : "Manca il permesso di Google");
+		else {
+			char *t = strchr(r + 2, ' ');
+			long n = strtol(r + 2, NULL, 10);
+			if (t && n > 0 && n < 90000 && strlen(t + 1) < sizeof po_tok) {
+				strcpy(po_tok, t + 1);
+				po_tokf = po_mono() + n;
+			} else
+				po_why("Non capisco il permesso di Google");
+		}
+		po_ni -= e - r;
+		memmove(r, e, po_in + sizeof po_in - e); /* via la riga: il resto sono comandi che aspettano */
+		return po_tok[0] ? 0 : -1;
+	}
+	po_why("AppStorEight non risponde: riprova");
+	return -1;
+}
+static int po_nega(CURLcode r) /* 1 = non l'ha accettato: se ne prende un altro */
+{
+	if (r != CURLE_LOGIN_DENIED || !po_a.google[0])
+		return 0;
+	po_tok[0] = 0;
+	po_rif = 1;
+	return 1;
+}
+static void po_chi(CURL *c, const char *user)
+{
+	curl_easy_setopt(c, CURLOPT_USERNAME, user);
+	if (po_a.google[0]) {
+		curl_easy_setopt(c, CURLOPT_XOAUTH2_BEARER, po_tok);
+		curl_easy_setopt(c, CURLOPT_LOGIN_OPTIONS, "AUTH=XOAUTH2");
+	} else
+		curl_easy_setopt(c, CURLOPT_PASSWORD, po_a.pass);
 }
 
 /* ------------------------------------------------------------ collegamento IMAP */
@@ -187,7 +287,9 @@ static void po_curlerr(CURLcode r, const char *host)
 		po_why("Non trovo il server %s", host);
 		break;
 	case CURLE_LOGIN_DENIED:
-		if (strcasestr(po_last, "app password") || strcasestr(po_last, "application-specific") || strcasestr(po_last, "app-specific") || strcasestr(po_last, "185833"))
+		if (po_a.google[0])
+			po_why("Google non accetta il permesso per la posta: collega di nuovo l'account, in AppStorEight");
+		else if (strcasestr(po_last, "app password") || strcasestr(po_last, "application-specific") || strcasestr(po_last, "app-specific") || strcasestr(po_last, "185833"))
 			po_why("Serve una «password per le app», non quella solita");
 		else
 			po_why("Indirizzo o password non accettati");
@@ -221,19 +323,22 @@ static int im_open(void)
 	po_plain_ok = 0;
 	for (k = 0; k < 2; k++) {
 		im_close();
+		if (po_a.google[0] && po_gettone())
+			return -1;
 		im_c = po_curl();
 		if (im_c == NULL)
 			return -1;
 		snprintf(url, sizeof url, "%s://%s:%d/", po_a.iport % 1000 == 993 ? "imaps" : "imap", po_a.imap, po_a.iport);
 		curl_easy_setopt(im_c, CURLOPT_URL, url);
-		curl_easy_setopt(im_c, CURLOPT_USERNAME, po_a.user);
-		curl_easy_setopt(im_c, CURLOPT_PASSWORD, po_a.pass);
+		po_chi(im_c, po_a.user);
 		curl_easy_setopt(im_c, CURLOPT_TIMEOUT, 30L);
 		curl_easy_setopt(im_c, CURLOPT_CONNECT_ONLY, 1L); /* fino all'accesso compreso; poi si parla a mano */
-		if (!k)
+		if (!k && !po_a.google[0])
 			curl_easy_setopt(im_c, CURLOPT_LOGIN_OPTIONS, "AUTH=PLAIN");
 		po_last[0] = 0;
 		r = curl_easy_perform(im_c);
+		if (po_nega(r))
+			continue;
 		if (r != CURLE_LOGIN_DENIED || po_plain_ok)
 			break; /* se AUTH=PLAIN non c'era, si riprova con quel che c'e' */
 	}
@@ -2141,29 +2246,6 @@ static int po_page(unsigned long uid)
 	return 0;
 }
 
-/* ------------------------------------------------------------ comandi in arrivo */
-static char po_in[8192];
-static int po_ni, po_eof;
-static void po_feed(int ms)
-{
-	struct pollfd p = {0, POLLIN, 0};
-	if (po_eof || po_ni >= (int)sizeof po_in - 1 || poll(&p, 1, ms) <= 0)
-		return;
-	{
-		ssize_t r = read(0, po_in + po_ni, sizeof po_in - 1 - po_ni);
-		if (r <= 0)
-			po_eof = 1;
-		else
-			po_ni += r;
-		po_in[po_ni] = 0;
-	}
-}
-static int po_stop(void) /* l'utente ha cambiato idea? */
-{
-	po_feed(0);
-	return po_eof || !strncmp(po_in, "X\n", 2) || strstr(po_in, "\nX\n") != NULL;
-}
-
 /* ------------------------------------------------------------ allegati */
 static char *po_part_p; /* il pezzo appena arrivato */
 static size_t po_part_n;
@@ -2517,15 +2599,14 @@ static size_t po_null(char *p, size_t s, size_t n, void *u)
 static CURL *po_smtp(void)
 {
 	char url[200];
-	CURL *c = po_curl();
-	if (c == NULL)
+	CURL *c;
+	if ((po_a.google[0] && po_gettone()) || (c = po_curl()) == NULL)
 		return NULL;
 	po_last[0] = 0;
 	/* il nome dopo la barra e' quello con cui ci si presenta: niente nomi veri */
 	snprintf(url, sizeof url, "%s://%s:%d/%%5B127.0.0.1%%5D", po_a.sport % 1000 == 465 ? "smtps" : "smtp", po_a.smtp, po_a.sport);
 	curl_easy_setopt(c, CURLOPT_URL, url);
-	curl_easy_setopt(c, CURLOPT_USERNAME, !strchr(po_a.user, '@') && strstr(po_a.smtp, "mail.me.com") ? po_a.addr : po_a.user);
-	curl_easy_setopt(c, CURLOPT_PASSWORD, po_a.pass);
+	po_chi(c, !strchr(po_a.user, '@') && strstr(po_a.smtp, "mail.me.com") ? po_a.addr : po_a.user);
 	curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, po_null);
 	curl_easy_setopt(c, CURLOPT_LOW_SPEED_LIMIT, 100L);
 	curl_easy_setopt(c, CURLOPT_LOW_SPEED_TIME, 40L);
@@ -2746,22 +2827,25 @@ static int po_send(void)
 		po_why("Memoria insufficiente");
 		goto out;
 	}
-	c = po_smtp();
-	if (c == NULL)
-		goto out;
-	{
+	for (i = 0; i < 2; i++) {
 		char from[140];
+		c = po_smtp();
+		if (c == NULL)
+			goto out;
 		snprintf(from, sizeof from, "<%s>", po_a.addr);
 		curl_easy_setopt(c, CURLOPT_MAIL_FROM, from);
+		curl_easy_setopt(c, CURLOPT_MAIL_RCPT, po_rcpt);
+		curl_easy_setopt(c, CURLOPT_UPLOAD, 1L);
+		curl_easy_setopt(c, CURLOPT_READFUNCTION, po_up);
+		curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
+		curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, po_prog);
+		mb_at = 0;
+		cr = curl_easy_perform(c);
+		r = cr ? po_smtperr(cr, c) : 0;
+		curl_easy_cleanup(c);
+		if (!po_nega(cr))
+			break;
 	}
-	curl_easy_setopt(c, CURLOPT_MAIL_RCPT, po_rcpt);
-	curl_easy_setopt(c, CURLOPT_UPLOAD, 1L);
-	curl_easy_setopt(c, CURLOPT_READFUNCTION, po_up);
-	curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
-	curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, po_prog);
-	cr = curl_easy_perform(c);
-	r = cr ? po_smtperr(cr, c) : 0;
-	curl_easy_cleanup(c);
 	if (!r) {
 		po_say("i"); /* partito: il resto sono comodita' */
 		po_try(po_sent);
@@ -2801,7 +2885,7 @@ static int po_test(void)
 	r = curl_easy_perform(c);
 	if (r) {
 		po_smtperr(r, c);
-		if (r == CURLE_LOGIN_DENIED)
+		if (r == CURLE_LOGIN_DENIED && !po_nega(r))
 			po_why("La posta arriva, ma non si può spedire: accesso negato");
 		bad = 1;
 	}

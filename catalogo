@@ -1,19 +1,20 @@
 AppStorEight 1
-serie 6
+serie 7
 data 2026-12-28
 icone icone-d4c5236471.png 5901 d4c523647183aa210984512fc905243737f6c3028f65177767bf691056050f6d
 
 app agenda
 nome Agenda
-versione 1.0
+versione 1.1
 api 2
-file pacchetti/agenda-1.0.app
-peso 18512
-sha256 55b39affc576628e4e47009ad412f15dbd6f2eeb5a1a5b9603fb64d7a175bbb3
+file pacchetti/agenda-1.1.app
+peso 21747
+sha256 7ee199e628d336b510350a917fabe4cf8035c10148c6a4bd11dd1fdd89774db8
 icona 0
 tinta 12
 breve Impegni, promemoria e compleanni
-testo Il mese a colpo d'occhio e gli impegni di ogni giorno. Un impegno con l'ora può avvisarti con un suono, anche a schermo spento.\nApre gli inviti e i calendari in formato .ics. Se c'è l'app Contatti, mostra anche i compleanni.
+testo Il mese a colpo d'occhio e gli impegni di ogni giorno. Un impegno con l'ora può avvisarti con un suono, anche a schermo spento.\nApre gli inviti e i calendari in formato .ics. Se c'è l'app Contatti, mostra anche i compleanni; se colleghi l'account Google in AppStorEight (dal sistema 1.3), anche gli impegni di Google Calendar.
+novita Gli impegni di Google Calendar accanto ai tuoi, collegando l'account in AppStorEight (dal sistema 1.3). Un giorno con tanti impegni adesso scorre.
 
 app calc
 nome Calcolatrice
@@ -29,15 +30,16 @@ testo Le quattro operazioni e le percentuali, con i tasti grandi. I risultati si
 
 app contatti
 nome Contatti
-versione 1.0
+versione 1.1
 api 2
-file pacchetti/contatti-1.0.app
-peso 22754
-sha256 6be0569cd01c1bfee7dd4bc8e8c2e06b53a4a66495885f5cfe17c8992bed5762
+file pacchetti/contatti-1.1.app
+peso 24627
+sha256 ec24e397bc75f6c8fcc3be2ac0b7450b65702c62ab7a7581b61d216288e36040
 icona 2
 tinta 23
 breve Nomi, telefoni, indirizzi e compleanni
-testo La rubrica, con la ricerca e le schede da compilare. Per portarla dal telefono, esporta i contatti in un file .vcf e aprilo da File, da Internet o da un messaggio di Posta.\nSe ci sono le altre app, da una scheda si scrive una email, si cerca l'indirizzo in Mappe e i compleanni compaiono in Agenda.
+testo La rubrica, con la ricerca e le schede da compilare. Per portarla dal telefono, esporta i contatti in un file .vcf e aprilo da File, da Internet o da un messaggio di Posta; oppure collega l'account Google in AppStorEight (dal sistema 1.3), e si aggiornano da soli.\nSe ci sono le altre app, da una scheda si scrive una email, si cerca l'indirizzo in Mappe e i compleanni compaiono in Agenda.
+novita I contatti di Google accanto ai tuoi, collegando l'account in AppStorEight (dal sistema 1.3): arrivano anche in Posta, e i compleanni in Agenda.
 
 app cornice
 nome Cornice
@@ -155,15 +157,16 @@ novita Più sicura: radio e podcast suonano in un programma senza permessi, che 
 
 app navigatore
 nome Navigatore
-versione 1.0
+versione 1.1
 api 2
-file pacchetti/navigatore-1.0.app
-peso 167614
-sha256 d1e7b082ea88dcaf49aa07b0fbc6665c053ba9d7e768b189930a09d5fb6f6891
+file pacchetti/navigatore-1.1.app
+peso 169026
+sha256 883476a088cc38d12ff35b8ea4d88fcafcb382e6cfac9721b090a114dc74596c
 icona 12
 tinta 13
 breve Chrome sull'iPad, col tuo account Google
-testo I siti di oggi come sul computer: è Google Chrome, che gira sul tuo PC e si usa dall'iPad con le dita, la tastiera e due dita per ingrandire. Schede, traduzione, PDF e video con l'audio funzionano come lì.\nSe vuoi, accedi al tuo account Google una volta sola: resta aperto in Gmail, YouTube, Drive e Calendar. Senza account funziona lo stesso.\nServono il cavo USB e un PC con Linux acceso, dove gira il programma navigatore.py: è nel repository di AppStorEight, con le istruzioni. Quando il PC non c'è resta l'app Internet.
+testo I siti di oggi come sul computer: è Google Chrome, che gira sul tuo PC e si usa dall'iPad con le dita, la tastiera e due dita per ingrandire. Schede, traduzione, PDF e video con l'audio funzionano come lì.\nSe vuoi, accedi al tuo account Google una volta sola: resta aperto in Gmail, YouTube, Drive e Calendar. Senza account funziona lo stesso. Dal sistema 1.3 qui si dà anche il permesso per usare l'account in Posta, Agenda e Contatti.\nServono il cavo USB e un PC con Linux acceso, dove gira il programma navigatore.py: è nel repository di AppStorEight, con le istruzioni. Quando il PC non c'è resta l'app Internet.
+novita Il permesso per usare l'account Google in Posta, Agenda e Contatti: si parte da AppStorEight, alla voce Account (dal sistema 1.3).
 
 app notizie
 nome Notizie
@@ -191,16 +194,16 @@ testo L'iPad sulla scrivania mostra processore, memoria, dischi e rete del PC, e
 
 app posta
 nome Posta
-versione 1.1
+versione 1.2
 api 2
-file pacchetti/posta-1.1.app
-peso 75287
-sha256 080f510c4ce8155a1cb101ed3467b66c064dcc0f3d01d05640eda7ce6b5a8fbd
+file pacchetti/posta-1.2.app
+peso 80186
+sha256 3e61aa5477f4551b6686076736707e64e8cd82d40a05067105d1ec904b2d660e
 icona 15
 tinta 15
 breve Leggi e scrivi le email
-testo Per le caselle che si aprono con una password, con collegamento cifrato (IMAP e SMTP). Le caselle Outlook, Hotmail e Live non vanno, perché Microsoft non accetta più le password. Con Gmail e iCloud serve una password per le app.\nLegge gli allegati, e ogni quarto d'ora guarda se c'è posta nuova, senza suoni.
-novita Più sicura: i messaggi si aprono in un programma senza permessi, che non vede il resto dell'iPad (dal sistema 1.2). Corretto un errore con gli a capo nascosti negli indirizzi.
+testo Per le caselle che si aprono con una password, con collegamento cifrato (IMAP e SMTP). Le caselle Outlook, Hotmail e Live non vanno, perché Microsoft non accetta più le password. Con iCloud serve una password per le app; con Gmail anche, oppure si collega l'account Google in AppStorEight (dal sistema 1.3), e non serve nessuna password.\nLegge gli allegati, e ogni quarto d'ora guarda se c'è posta nuova, senza suoni.
+novita Legge Gmail con l'account Google collegato in AppStorEight, senza una password a parte (dal sistema 1.3).
 
 app terminale
 nome Terminale
@@ -241,13 +244,14 @@ testo Le voci di Wikipedia in italiano, il dizionario di Wikizionario e un tradu
 
 app youtube
 nome YouTube
-versione 2.0
+versione 2.1
 api 2
-file pacchetti/youtube-2.0.app
-peso 2710503
-sha256 7ea78d361bf6a31be5384a6fc352eec08e73d2cef478114507177d9480acb5f8
+file pacchetti/youtube-2.1.app
+peso 2713079
+sha256 ec1eb688945315f3419fe26d2874b7ec4e1c23f8c123f2c94a13923c39038f68
 icona 19
 tinta 9
 breve Cerca, segui i canali e guarda i video
-testo Funziona da sola col Wi-Fi, senza PC. Consigliati, ricerca coi suggerimenti, canali e playlist, video fino a 480p a tutto schermo o piccoli in un angolo mentre cerchi altro. Con Solo audio continui ad ascoltare anche a schermo spento.\nSenza account: iscrizioni, cronologia e Guarda più tardi restano sull'iPad, nella cartella YouTube dei Documenti.\nLe dirette e i video con un limite d'età non si vedono.
-firma uQWm6INqCTYOW7qQZQ2QqY6SFPXdUfk6CNpLYgh3XkQqAXFO2PK5Ydbc40/y7S3hHeIixRK44Y0W8BC0AP8aCQ==
+testo Funziona da sola col Wi-Fi, senza PC. Consigliati, ricerca coi suggerimenti, canali e playlist, video fino a 480p a tutto schermo o piccoli in un angolo mentre cerchi altro. Con Solo audio continui ad ascoltare anche a schermo spento.\nNon serve nessun account: iscrizioni, cronologia e Guarda più tardi restano sull'iPad, nella cartella YouTube dei Documenti. Quelle che hai già su YouTube si portano qui col file iscrizioni.csv di Google Takeout, messo nei Documenti.\nLe dirette e i video con un limite d'età non si vedono.
+novita Le iscrizioni che hai già su YouTube si portano qui col file iscrizioni.csv di Google Takeout. Le Novità guardano fino a 120 canali: prima, sopra i 40, qualcuno mancava.
+firma sU9C5eNhWYsgKorhrDRsbTn6ZYt9IDu2OcGF67v1E4jVtPk/4V6fsfxsft5F4aNJoVkCveQBGBgVFUMZw7M2CA==

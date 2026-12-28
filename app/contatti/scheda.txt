@@ -1,5 +1,6 @@
 nome Contatti
-versione 1.0
+versione 1.1
 breve Nomi, telefoni, indirizzi e compleanni
-testo La rubrica, con la ricerca e le schede da compilare. Per portarla dal telefono, esporta i contatti in un file .vcf e aprilo da File, da Internet o da un messaggio di Posta.\nSe ci sono le altre app, da una scheda si scrive una email, si cerca l'indirizzo in Mappe e i compleanni compaiono in Agenda.
+testo La rubrica, con la ricerca e le schede da compilare. Per portarla dal telefono, esporta i contatti in un file .vcf e aprilo da File, da Internet o da un messaggio di Posta; oppure collega l'account Google in AppStorEight (dal sistema 1.3), e si aggiornano da soli.\nSe ci sono le altre app, da una scheda si scrive una email, si cerca l'indirizzo in Mappe e i compleanni compaiono in Agenda.
+novita I contatti di Google accanto ai tuoi, collegando l'account in AppStorEight (dal sistema 1.3): arrivano anche in Posta, e i compleanni in Agenda.
 simbolo contacts

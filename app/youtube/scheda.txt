@@ -1,6 +1,7 @@
 nome YouTube
-versione 2.0
+versione 2.1
 programmi yt
 breve Cerca, segui i canali e guarda i video
-testo Funziona da sola col Wi-Fi, senza PC. Consigliati, ricerca coi suggerimenti, canali e playlist, video fino a 480p a tutto schermo o piccoli in un angolo mentre cerchi altro. Con Solo audio continui ad ascoltare anche a schermo spento.\nSenza account: iscrizioni, cronologia e Guarda più tardi restano sull'iPad, nella cartella YouTube dei Documenti.\nLe dirette e i video con un limite d'età non si vedono.
+testo Funziona da sola col Wi-Fi, senza PC. Consigliati, ricerca coi suggerimenti, canali e playlist, video fino a 480p a tutto schermo o piccoli in un angolo mentre cerchi altro. Con Solo audio continui ad ascoltare anche a schermo spento.\nNon serve nessun account: iscrizioni, cronologia e Guarda più tardi restano sull'iPad, nella cartella YouTube dei Documenti. Quelle che hai già su YouTube si portano qui col file iscrizioni.csv di Google Takeout, messo nei Documenti.\nLe dirette e i video con un limite d'età non si vedono.
+novita Le iscrizioni che hai già su YouTube si portano qui col file iscrizioni.csv di Google Takeout. Le Novità guardano fino a 120 canali: prima, sopra i 40, qualcuno mancava.
 simbolo play_circle

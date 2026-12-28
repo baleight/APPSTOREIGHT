@@ -1,5 +1,5 @@
 // youtube.c - l'app YouTube. Fa tutto l'iPad, senza PC: il programma yt (../../youtube) parla con YouTube e decodifica i filmati, qui ci sono le
-// schermate. Senza account: i canali seguiti, la cronologia e i video salvati stanno nei Documenti, nella cartella YouTube, un file per ognuno.
+// schermate. I canali seguiti, la cronologia e i video salvati stanno nei Documenti, nella cartella YouTube, un file per ognuno: un account non serve.
 #include "ipadui.h"
 #include "icona.h"
 #include "simboli.h"
@@ -52,7 +52,7 @@ static void cerchio(int x, int y, int d, const char *id, const char *nome, unsig
 #define CW (PORT ? 360 : 320)
 #define CTH (PORT ? 202 : 180)
 #define CH_ (CTH + 112)
-static int seguito(const char *cid) { return cid[0] && trova(&can, cid) >= 0; }
+static int seguito(const char *cid) { return can_dove(cid) >= 0; }
 static void targhetta(int x1, int y1, const char *s, unsigned bg, int a) { int w = width(&f_small, s) + 12; if (s[0]) { rrect(x1 - w, y1 - 22, w, 22, 6, bg, a); text(&f_small, x1 - w + 6, y1 - 20, s, 0xffffff); } }
 static void immagine(const struct voce *v, int x, int y, int w, int h, int r, int id)            // la miniatura, coi suoi segni
 {
@@ -72,7 +72,7 @@ static void carta(const struct voce *v, int id, int x, int y)
     if (v->tipo == 'C') {
         rrect(x, y, w, CH_ - 14, 16, down_on(id) ? held(C(CARD), C(ON_SURFACE)) : C(CARD), 256); cerchio(x + w / 2 - 44, y + 26, 88, v->id, v->tit, down_on(id) ? held(C(CARD), C(ON_SURFACE)) : C(CARD));
         textc(&f_lab, x + 12, y + 128, w - 24, 26, clip(&f_lab, v->tit, w - 24), C(ON_SURFACE)); textc(&f_small, x + 12, y + 156, w - 24, 22, clip(&f_small, v->vis, w - 24), C(ON_SURFACE_VAR));
-        if (seguito(v->id)) textc(&f_small, x + 12, y + 184, w - 24, 22, SY_check " Iscritto", C(ACCENT));
+        if (seguito(v->id)) textc(&f_small, x + 12, y + 184, w - 24, 22, di_google(v->id) ? SY_check " Dal tuo account Google" : SY_check " Iscritto", C(ACCENT));
         return;
     }
     immagine(v, x, y, w, CTH, 12, id); y += CTH + 8;
@@ -120,6 +120,7 @@ static void vuota(struct pag *p, int y)         // niente da mostrare: perche', 
         [P_SALVATI] = {SY_schedule, "Nessun video da parte", "Tieni premuto un video, poi Guarda più tardi."}, [P_CERCA] = {SY_search_off, "Nessun risultato", "Prova con altre parole."}, [P_CANALE] = {SY_movie, "Nessun video", 0}, [P_LISTA] = {SY_movie, "Playlist vuota", 0}};
     int m = y + imax(20, (NAVY - y) / 2 - 130);
     if (dis) empty(m, p->err[0] ? SY_wifi_off : q[p->tipo].s, p->err[0] ? p->err : q[p->tipo].t, p->err[0] ? wifi_on() ? "Riprova fra poco." : "Serve il Wi-Fi: si accende in Rete." : q[p->tipo].u);
+    if (dis && p->tipo == P_CANALI) para(&f_txt, W / 2 - 300, m + 180, 600, "Quelle che hai già su YouTube si portano qui senza collegare niente: da takeout.google.com si scarica il file iscrizioni.csv, poi lo si mette nei Documenti e si riapre l'app.", C(ON_SURFACE_VAR));
     if (p->err[0]) tasto(B_YRIP, ST_NORM, W / 2 - 80, m + 176, 160, 48, SY_refresh " Riprova");
 }
 static void pagina(void)
@@ -307,7 +308,8 @@ static void mi_chiedi(void)                     // quelle che si vedono e la rig
 // ---------------------------------------------------------- toccare
 static void segui(const char *cid, const char *nome, const char *isc, const char *img)
 {
-    static struct voce c; int i = trova(&can, cid); if (!cid[0]) return;
+    static struct voce c; int i = can_dove(cid); if (!cid[0]) return;
+    if (di_google(cid)) { say("È nel tuo account Google: si toglie da YouTube, sul telefono"); return; }
     if (i >= 0) { togli(&can, i); say("Iscrizione tolta"); }
     else { memset(&c, 0, sizeof c); c.tipo = 'C'; strlcpy(c.id, cid, sizeof c.id); strlcpy(c.tit, nome, sizeof c.tit); strlcpy(c.cid, cid, sizeof c.cid); strlcpy(c.vis, isc, sizeof c.vis); strlcpy(c.img, img, sizeof c.img); in_cima(&can, &c); say("Iscritto: i nuovi video sono in Iscrizioni"); }
     scrivi_file(&can); nov.st = 0; inval_all();
@@ -400,7 +402,7 @@ static void leave_(int to)
     s_via = t_ms; v_era = scr == S_YV && v_c_e(); v_andava = v_va();
     if (v_c_e() && !(v_solo && v_andava)) { if (scr == S_YV) v_ferma(); else v_chiudi(); }
 }
-static void enter_(int from) { (void)from; s_via = 0; mi_due = 1; if (!s_pid) s_avvia(); posto(); if (scr == S_YT && !cur()->st) pag_carica(cur()); }
+static void enter_(int from) { (void)from; s_via = 0; mi_due = 1; if (can_csv()) { can_leggi(); nov.st = nov.st == 1; } if (!s_pid) s_avvia(); posto(); if (scr == S_YT && !cur()->st) pag_carica(cur()); }
 static int riapri(int s)
 {
     int subito = v_andava && s_via && t_ms - s_via < 600000;  // dopo dieci minuti il filmato non riparte da solo
@@ -418,9 +420,16 @@ static void tick_(void)
     if (v_wait && !wk) wk = 1; if (!v_wait) wk = 0; else if (wk == 1 && t_ms - v_t0 > 250) { wk = 2; v_inval(); }          // la scritta "Carico" compare solo se serve
     (void)wt;
 }
+static void can_nuove(void)                     // il sistema ha scaricato le iscrizioni dell'account Google, o le ha tolte
+{
+    unsigned a = can_somma(); can_leggi(); if (can_somma() == a) return;
+    if (nov.st == 2) { nov.quando = t_ms - 900001; if (!nov.n) nov.st = 0; }           // chi sta guardando Novita' non perde il segno: cambia la prossima volta
+    if (scr == S_YT && !ed && !nov.st && cur() == &nov) pag_carica(&nov); else pag_inval();
+}
 static void second_(void)
 {
-    static int n; if (scr == S_YT || scr == S_YV) { if (++n % 20 == 0 && v_pid && !v_pause) v_segna(); return; }
+    static int n; if (gl_nuovo("iscrizioni.txt", &can_v)) can_nuove();
+    if (scr == S_YT || scr == S_YV) { if (++n % 20 == 0 && v_pid && !v_pause) v_segna(); return; }
     if (s_via && t_ms - s_via > 45000 && s_pid) s_ferma();       // fuori dall'app: la memoria serve ad altri
 }
 static void morto(int pid) { s_morto(pid); v_morto(pid); }
@@ -438,7 +447,7 @@ static const char *title_(char *b, int n)
     struct pag *p = cur(); if (scr == S_YV) return v_pieno ? v_name(b, n) : "YouTube";
     if (!liv) return "YouTube"; strlcpy(b, p->tipo == P_CERCA ? p->q : p->tit, n); return b;
 }
-static void start_(void) { struct pag *t[] = {&esp, &nov, &can, &cro, &sal, &corr}; static const char k[] = {P_ESPLORA, P_NOVITA, P_CANALI, P_CRONO, P_SALVATI, P_CORR}; int i; for (i = 0; i < 6; i++) { t[i]->tipo = k[i]; t[i]->s.dir = -1; } leggi_file(&can); leggi_file(&cro); leggi_file(&sal); rec_leggi(); esp.sotto = 0; }
+static void start_(void) { struct pag *t[] = {&esp, &nov, &can, &cro, &sal, &corr}; static const char k[] = {P_ESPLORA, P_NOVITA, P_CANALI, P_CRONO, P_SALVATI, P_CORR}; int i; for (i = 0; i < 6; i++) { t[i]->tipo = k[i]; t[i]->s.dir = -1; } gl_nuovo("iscrizioni.txt", &can_v); can_leggi(); leggi_file(&cro); leggi_file(&sal); rec_leggi(); esp.sotto = 0; }
 static void stop_(void) { v_ferma(); v_chiudi(); s_ferma(); }
 static void close_(void) { stop_(); liv = liv_c = tab = ed = 0; esp.st = nov.st = 0; }
 static int kb_(void) { return scr == S_YT && ed; }

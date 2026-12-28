@@ -19,7 +19,10 @@ python3 -I "$M" nomi "$O/gen" "${ACC[@]}"
 python3 -I "$M" motore "$O/gen" "$O/app" "$IDS" "${ACC[@]}"
 for i in "$@"; do for p in $(sed -n 's/^programmi //p' "$QUI/$i/scheda.txt"); do
     f=""; for d in ${PROG:-"$QUI/../out/programmi"}; do [ -f "$d/$p" ] && { f="$d/$p"; break; }; done
-    [ -n "$f" ] || { echo "$i: manca il programma $p: lancia $p/build.sh" >&2; exit 1; }; install -m755 "$f" "$O/app/$i/$p"; done; done
+    s="$(cd "$QUI/.." && grep -l "programmi/$p}" */build.sh | cut -d/ -f1)"      # la cartella coi suoi sorgenti: se sono cambiati dopo, va rifatto
+    [ -n "$f" ] || { echo "$i: manca il programma $p: lancia $s/build.sh" >&2; exit 1; }
+    v="$(find "$QUI/../$s" -name '*.[ch]' ! -name '*_prova.c' -newer "$f" -printf '%f ')"; [ -z "$v" ] || { echo "$i: $p e' piu' vecchio di $v: rilancia $s/build.sh" >&2; exit 1; }
+    install -m755 "$f" "$O/app/$i/$p"; done; done
 # le icone le disegna il codice delle app: si fanno girare qui sul PC
 H=(gcc -m32 -O1 -static -fno-pic -no-pie -fno-builtin "${C[@]}" -DUI_TEST -DAPPDIR="\"$T/app\"" -DRUNDIR="\"$T/run\"" -DFBDEV="\"$T/fb\""); mkdir "$T/run"
 python3 -I "$M" sistema "$T/gen" "${H[@]}" >/dev/null; "${H[@]}" -I"$T/gen" -o "$T/ipadui" "$S/desktop/ipadui.c"

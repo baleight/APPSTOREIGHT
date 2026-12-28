@@ -1,8 +1,9 @@
 // elenchi.h - quello che si vede nell'app fuori dal filmato: le voci (video, canali, playlist), le pagine che le contengono, il programma che le
 // chiede a YouTube ("yt servizio", ../../youtube/elenco.h) e le miniature, che prepara lui in un file condiviso.
+#include "comune/google.h"
 #define YT_DIR DOCDIR "/YouTube"
 #define NV 120                                  // voci in una pagina
-struct voce { char tipo, id[64], tit[160], can[64], cid[28], dur[16], vis[40], qua[32], img[180]; int pos; };      // tipo: V video, S short, C canale, P playlist; pos: quanto se n'e' visto, in millesimi
+struct voce { char tipo, id[64], tit[160], can[64], cid[28], dur[16], vis[40], qua[32], img[180]; int pos; };      // tipo: V video, S short, C canale, P playlist; pos: quanto se n'e' visto, in millesimi; -1 = un canale che viene dall'account Google
 enum { P_ESPLORA, P_NOVITA, P_CANALI, P_CRONO, P_SALVATI, P_CERCA, P_CANALE, P_LISTA, P_CORR };
 struct pag {                                    // st: 0 mai chiesta, 1 si aspetta, 2 c'e', 3 si aspetta il seguito
     int tipo, sotto, n, st, req, nreq, arr; long quando; struct scroll s;      // req, nreq: i numeri delle richieste, arr: quante hanno risposto
@@ -17,22 +18,24 @@ static int voce_da(struct voce *v, char *l)
 {
     char *f[10]; nw_fields(l, f, 10); if (!f[0][0] || !f[1][0]) return 0;
     memset(v, 0, sizeof *v); v->tipo = f[0][0]; strlcpy(v->id, f[1], sizeof v->id); strlcpy(v->tit, f[2], sizeof v->tit); strlcpy(v->can, f[3], sizeof v->can); strlcpy(v->cid, f[4], sizeof v->cid);
-    strlcpy(v->dur, f[5], sizeof v->dur); strlcpy(v->vis, f[6], sizeof v->vis); strlcpy(v->qua, f[7], sizeof v->qua); if (strlen(f[8]) < sizeof v->img) strcpy(v->img, f[8]); v->pos = atoi(f[9]);
+    strlcpy(v->dur, f[5], sizeof v->dur); strlcpy(v->vis, f[6], sizeof v->vis); strlcpy(v->qua, f[7], sizeof v->qua); if (strlen(f[8]) < sizeof v->img) strcpy(v->img, f[8]); v->pos = imax(0, atoi(f[9]));
     return 1;
 }
 static const char *file_di(const struct pag *p) { return p == &cro ? YT_DIR "/cronologia.txt" : p == &sal ? YT_DIR "/salvati.txt" : YT_DIR "/iscrizioni.txt"; }
+static char fb_[NV * 400];
 static void leggi_file(struct pag *p)
 {
-    static char b[NV * 400]; char *l, *e; p->n = 0; p->st = 2;
-    b[0] = 0; rdfile(file_di(p), b, sizeof b);
-    for (l = b; *l && p->n < NV; l = e) { if ((e = strchr(l, '\n'))) *e++ = 0; else e = l + strlen(l); if (voce_da(p->v + p->n, l)) p->n++; }
+    char *l, *e; p->n = 0; p->st = 2;
+    fb_[0] = 0; rdfile(file_di(p), fb_, sizeof fb_);
+    for (l = fb_; *l && p->n < NV; l = e) { if ((e = strchr(l, '\n'))) *e++ = 0; else e = l + strlen(l); if (voce_da(p->v + p->n, l)) p->n++; }
 }
-static void scrivi_file(const struct pag *p)
+static int in_testo(const struct pag *p, int tutte)            // in fb_; tutte: anche i canali che vengono dall'account Google
 {
-    static char b[NV * 400]; int i, n = 0;
-    for (i = 0; i < p->n && n < (int)sizeof b - 700; i++) { const struct voce *v = p->v + i; n += snprintf(b + n, sizeof b - n, "%c\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\n", v->tipo, v->id, v->tit, v->can, v->cid, v->dur, v->vis, p == &cro || p == &sal ? "" : v->qua, v->img, v->pos); }
-    mkdir(DOCDIR, 0755); mkdir(YT_DIR, 0755); if (put_file(file_di(p), b, n)) say("Salvataggio non riuscito");
+    int i, n = 0;
+    for (i = 0; i < p->n && n < (int)sizeof fb_ - 700; i++) { const struct voce *v = p->v + i; if (v->pos >= 0 || tutte) n += snprintf(fb_ + n, sizeof fb_ - n, "%c\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\n", v->tipo, v->id, v->tit, v->can, v->cid, v->dur, v->vis, p == &cro || p == &sal ? "" : v->qua, v->img, imax(0, v->pos)); }
+    return n;
 }
+static void scrivi_file(const struct pag *p) { int n = in_testo(p, 0); mkdir(DOCDIR, 0755); mkdir(YT_DIR, 0755); if (put_file(file_di(p), fb_, n)) say("Salvataggio non riuscito"); }
 static int trova(const struct pag *p, const char *id) { int i; for (i = 0; i < p->n; i++) if (!strcmp(p->v[i].id, id)) return i; return -1; }
 static void togli(struct pag *p, int i) { if (i < 0 || i >= p->n) return; memmove(p->v + i, p->v + i + 1, (p->n - i - 1) * sizeof *p->v); p->n--; }
 static void in_cima(struct pag *p, const struct voce *v)
@@ -41,6 +44,57 @@ static void in_cima(struct pag *p, const struct voce *v)
     if (p->n == NV) p->n--;
     memmove(p->v + 1, p->v, p->n * sizeof *p->v); p->v[0] = t; p->n++;
 }
+// I canali seguiti: quelli dell'iPad, e dopo quelli dell'account Google, se in AppStorEight ce n'e' uno e si e' scelto anche YouTube. Di quelli il sistema
+// scarica l'elenco una volta al giorno (comune/google.h): qui si leggono soltanto, non finiscono nei Documenti e non si tolgono.
+static long can_v;
+static int can_dove(const char *cid) { return cid[0] ? trova(&can, cid) : -1; }
+static int di_google(const char *cid) { int i = can_dove(cid); return i >= 0 && can.v[i].pos < 0; }
+static void can_leggi(void)
+{
+    char *l, *e, *f[3]; struct voce *v; leggi_file(&can); fb_[0] = 0; rdfile(GL_DIR "/iscrizioni.txt", fb_, sizeof fb_);
+    for (l = fb_; can.n < NV && (e = strchr(l, '\n')); l = e + 1) {
+        *e = 0; nw_fields(l, f, 3); if (strlen(f[0]) != 24 || trova(&can, f[0]) >= 0) continue;
+        v = can.v + can.n++; memset(v, 0, sizeof *v); v->tipo = 'C'; v->pos = -1; strcpy(v->id, f[0]); strcpy(v->cid, f[0]); strlcpy(v->tit, f[1], sizeof v->tit); if (strlen(f[2]) < sizeof v->img) strcpy(v->img, f[2]);
+    }
+}
+// Quelle di YouTube si portano qui anche senza collegare niente: Google Takeout ne da' l'elenco in un file, "UC...,indirizzo,titolo" una per riga, che si chiama
+// in un modo diverso in ogni lingua. Messo nei Documenti, si aggiunge alle nostre la prima volta che si apre l'app.
+#define CSV_FATTO "iscrizioni importate.csv"
+static int csv_c_e(char *p, int max)
+{
+    static const char *const dove[] = {DOCDIR, YT_DIR}; struct dirent de, *r; DIR *d; char b[700], *l; int i, si = 0;
+    for (i = 0; i < 2 && !si; i++) if ((d = opendir(dove[i]))) {
+        while (!si && !readdir_r(d, &de, &r) && r) {
+            if (de.d_name[0] == '.' || !is_ext(de.d_name, ".csv") || !strcmp(de.d_name, CSV_FATTO) || snprintf(p, max, "%s/%s", dove[i], de.d_name) >= max) continue;
+            b[0] = 0; rdfile(p, b, sizeof b); l = strchr(b, '\n'); si = l && !strncmp(l + 1, "UC", 2) && strlen(l) > 40 && l[25] == ',' && !strncmp(l + 26, "http", 4);
+        }
+        closedir(d);
+    }
+    return si;
+}
+static int can_csv(void)
+{
+    static char nome[420]; char *l, *e, *t, *o; struct voce *v; int q, n = 0, piu = 0; static char m[90];
+    if (!csv_c_e(nome, sizeof nome)) return 0;
+    leggi_file(&can); fb_[0] = 0; rdfile(nome, fb_, sizeof fb_);
+    for (l = fb_; *l; l = e) {
+        if ((e = strchr(l, '\n'))) *e++ = 0; else e = l + strlen(l);
+        if (!strncmp(l, "\xEF\xBB\xBF", 3)) l += 3;
+        if (strncmp(l, "UC", 2) || !(t = strchr(l, ',')) || t - l != 24) continue;
+        *t++ = 0; if (trova(&can, l) >= 0) continue;
+        if (can.n == NV) { piu = 1; break; }
+        t = (t = strchr(t, ',')) ? t + 1 : (char *)""; v = can.v + can.n++; n++; memset(v, 0, sizeof *v); v->tipo = 'C'; strcpy(v->id, l); strcpy(v->cid, l);
+        q = *t == '"'; t += q;                  // fra virgolette, dove una virgoletta si scrive doppia
+        for (o = v->tit; *t && *t != '\r' && o < v->tit + sizeof v->tit - 1; t++) { if (q && *t == '"' && *++t != '"') break; *o++ = *t == '\t' ? ' ' : *t; }
+        if (!v->tit[0]) strcpy(v->tit, "Senza nome");
+    }
+    scrivi_file(&can); my_syscall2(__NR_rename, nome, YT_DIR "/" CSV_FATTO);
+    if (piu) snprintf(m, sizeof m, "Aggiunte %d iscrizioni: di più non ci stanno", n); else if (n == 1) strcpy(m, "Aggiunta un'iscrizione dal file"); else if (n) snprintf(m, sizeof m, "Aggiunte %d iscrizioni dal file", n); else strcpy(m, "Nel file non c'erano iscrizioni nuove");
+    say(m); return 1;
+}
+static unsigned can_somma(void) { unsigned k = 7; int i; const char *s; for (i = 0; i < can.n; i++) for (s = can.v[i].id; *s; s++) k = k * 31 + (unsigned char)*s; return k; }
+static int can_dai(void)                        // l'elenco intero al programma, per le novita'. 0 = fatto
+{ int n = in_testo(&can, 1), f = gb_apri(YT_CART "/iscrizioni.txt", GB_RADIO), r; if (f < 0) return -1; r = write(f, fb_, n); close(f); return r != n; }
 static int mostra_di(const struct voce *v)      // quanto se n'e' visto: lo sa la cronologia
 { int i; if (v->tipo == 'C' || v->tipo == 'P') return 0; i = trova(&cro, v->id); return i < 0 ? 0 : cro.v[i].pos; }
 
@@ -130,7 +184,7 @@ static void pag_carica(struct pag *p)           // da capo
         }
         if (TEMI[p->sotto].q) snprintf(c, sizeof c, "C %d %s\n", p->req, TEMI[p->sotto].q); else snprintf(c, sizeof c, "H %d\n", p->req);
         break;
-    case P_NOVITA: if (!can.n) { p->st = 2; pag_inval(); return; } if (gb_copia(YT_DIR "/iscrizioni.txt", YT_CART "/iscrizioni.txt", GB_RADIO)) { p->st = 2; strcpy(p->err, "Il programma di YouTube non parte"); pag_inval(); return; } snprintf(c, sizeof c, "F %d " YT_CART "/iscrizioni.txt\n", p->req); break;
+    case P_NOVITA: if (!can.n) { p->st = 2; pag_inval(); return; } if (can_dai()) { p->st = 2; strcpy(p->err, "Il programma di YouTube non parte"); pag_inval(); return; } snprintf(c, sizeof c, "F %d " YT_CART "/iscrizioni.txt\n", p->req); break;
     case P_CERCA: snprintf(c, sizeof c, "C %d %c %s\n", p->req, FILTRI[p->sotto].f, p->q); break;
     case P_CANALE: snprintf(c, sizeof c, "I %d %s\n", p->req, p->id); break;
     case P_LISTA: snprintf(c, sizeof c, "P %d %s\n", p->req, p->id); break;

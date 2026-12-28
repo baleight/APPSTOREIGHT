@@ -1,14 +1,16 @@
 // contatti.c - l'app Contatti. La rubrica sta in DOCDIR/contatti.vcf (vCard, il formato dei telefoni). In memoria ogni scheda e' un testo con
 // una proprieta' per riga ("TEL;TYPE=CELL:333..."), gia' ripulito; le righe che l'app non conosce restano, le foto si tolgono.
-// Da qui vengono anche i destinatari suggeriti in Posta e i compleanni in Agenda (servizi.h).
+// Da qui vengono anche i destinatari suggeriti in Posta e i compleanni in Agenda (servizi.h). Se in AppStorEight c'e' un account Google
+// (comune/google.h) si vedono anche i suoi contatti: stanno in un file del sistema, e qui non si cambiano e non si copiano.
 #include "ipadui.h"
 #include "icona.h"
 #include "comune/iniziali.h"
 #include "comune/vcard.h"
 #include "comune/parole.h"
+#include "comune/google.h"
 #define CO_FILE DOCDIR "/contatti.vcf"
-#define CO_MAX 1000
-#define CO_TXT 400000
+#define CO_MAX 2000
+#define CO_TXT 800000
 #define CO_F 10                                 // campi della scheda in scrittura
 #define CO_LW (PORT ? 290 : 388)                // elenco a sinistra, scheda a destra
 #define CO_CX (24 + CO_LW)
@@ -18,7 +20,8 @@
 #define CO_RH (PORT ? 60 : 56)                  // riga della scheda
 #define CO_RY (TOPH + 120)
 static char co_tx[CO_TXT + 8]; static int co_tl;        // le schede, ognuna chiusa da uno zero
-static struct card { int at; char name[60]; short by; char bm, bd; } CO[CO_MAX]; static int co_n;
+static struct card { int at; char name[60]; short by; char bm, bd, gg; } CO[CO_MAX]; static int co_n, co_misti;      // gg: e' di Google; co_misti: ce n'e' di nostri e di Google
+static long co_gv;                              // il file di Google com'era l'ultima volta
 static short co_fi[CO_MAX]; static int co_nf, co_sel = -1, co_ed, co_nr; static char co_q[48];     // co_fi: quelli che si vedono
 static struct { char k; const char *l; char v[200]; } co_r[14];      // le righe della scheda aperta
 static char co_v[CO_F][200], co_o[CO_F][200]; static int co_src[CO_F];       // scheda in scrittura: i campi, com'erano, e la riga da cui vengono (piu' uno)
@@ -106,7 +109,7 @@ static int co_push(int len)                     // la scheda appena scritta in f
 {
     int i = co_n;
     if (co_n == CO_MAX) return 0;
-    CO[i].at = co_tl; co_tx[co_tl + len] = 0; co_info(i);
+    CO[i].at = co_tl; CO[i].gg = 0; co_tx[co_tl + len] = 0; co_info(i);
     if (!CO[i].name[0]) return 0;
     co_tl += len + 1; co_n++; return 1;
 }
@@ -151,19 +154,39 @@ static int co_save(void)
 {
     static char b[CO_TXT + CO_MAX * 48]; int i, n = 0; const char *p;
     for (i = 0; i < co_n && n < (int)sizeof b - 4096; i++) {
+        if (CO[i].gg) continue;
         n += snprintf(b + n, 40, "BEGIN:VCARD\r\nVERSION:3.0\r\n");
         for (p = co_tx + CO[i].at; *p && n < (int)sizeof b - 64; p++) { if (*p == '\n') b[n++] = '\r'; b[n++] = *p; }
         n += snprintf(b + n, 20, "END:VCARD\r\n");
     }
-    if (!co_n) { unlink(CO_FILE); return 0; }
+    if (!n) { unlink(CO_FILE); return 0; }
     if (put_file(CO_FILE, b, n)) { say("Salvataggio non riuscito"); return -1; }
     return 0;
 }
-static void co_load(void) { int i; co_tl = co_n = 0; co_parse(CO_FILE); for (i = 1; i < co_n; i++) co_sort(i); }
+static void co_nostri(void) { int i; co_tl = co_n = 0; co_parse(CO_FILE); for (i = 1; i < co_n; i++) co_sort(i); }
+static int co_doppio(int i, int old)            // la scheda i, di Google, non dice niente che non ci sia gia' in una nostra con lo stesso nome (fra le prime old, in ordine)
+{
+    char t[200], u[200]; const char *p; int a = 0, b = old, m, k, ok;
+    while (a < b) { m = (a + b) / 2; if (co_cmp(CO[m].name, CO[i].name) < 0) a = m + 1; else b = m; }
+    for (; a < old && !co_cmp(CO[a].name, CO[i].name); a++) {
+        for (ok = 1, p = co_tx + CO[i].at; *p && ok; p = co_nl(p)) {
+            int tel = co_is(p, "TEL"); if (!tel && !co_is(p, "EMAIL")) continue;
+            co_unesc(t, sizeof t, co_val(p), -1); for (ok = k = 0; !ok && co_get(a, tel ? "TEL" : "EMAIL", k, u, sizeof u); k++) ok = tel ? co_dig(t, u) : eqi(t, u);
+        }
+        if (ok) return 1;
+    }
+    return 0;
+}
+static void co_load(void)
+{
+    int i, n, old; co_nostri(); n = old = co_n; co_parse(GL_DIR "/contatti.vcf");
+    for (i = old; i < co_n; i++) if (!co_doppio(i, old)) { CO[n] = CO[i]; CO[n++].gg = 1; }
+    co_n = n; co_misti = old && n > old; for (i = old; i < co_n; i++) co_sort(i);
+}
 static int co_import(const char *path)          // le schede di un altro file: chi c'e' gia' si completa, gli altri si aggiungono. Quante cose nuove, -1 se il file non va
 {
-    int old = co_n, i, j, k, got = 0; char t[200], u[200];
-    if (!co_parse(path)) return -1;
+    int old, i, j, k, got = 0; char t[200], u[200];
+    co_nostri(); old = co_n; if (!co_parse(path)) { co_load(); return -1; }          // si confrontano e si completano solo le nostre
     for (i = old; i < co_n; i++) {
         const char *p; int at = co_tl, len;
         for (j = 0; j < old && co_cmp(CO[j].name, CO[i].name); j++) ;
@@ -319,7 +342,7 @@ static int co_store(void)                       // la scheda scritta va nella ru
     if (co_ed == 1) { memmove(CO + co_sel, CO + co_sel + 1, (co_n - co_sel - 1) * sizeof CO[0]); co_n--; }
     if (!co_push(n)) return 0;
     strcpy(want, CO[co_n-1].name); co_save(); co_load();
-    for (i = 0; i < co_n && strcmp(CO[i].name, want); i++) ;
+    for (i = 0; i < co_n && (CO[i].gg || strcmp(CO[i].name, want)); i++) ;
     co_q[0] = 0; co_browse(); co_show(i < co_n ? i : -1); return 1;
 }
 int co_new(const char *name, const char *mail)          // una scheda nuova, magari gia' cominciata (da un messaggio)
@@ -335,14 +358,14 @@ int co_new(const char *name, const char *mail)          // una scheda nuova, mag
 static void co_enter(void) { co_load(); co_q[0] = 0; co_browse(); co_show(co_sel < co_n ? co_sel : -1); }
 static void co_layout(void)
 {
-    int i, y, h = (fm_on >= 0 ? KBY : NAVY) - 8 - CO_LY;
+    int i, y, h = (fm_on >= 0 ? KBY : NAVY) - 8 - CO_LY, mia = co_sel >= 0 && !CO[co_sel].gg;
     if (co_ed) {
         int w = PORT ? W - 24 : (W - 36) / 2;
         for (i = 0; i < CO_F; i++) fm_place(i, 12 + (PORT ? 0 : i / 5 * (w + 12)), TOPH + 14 + (PORT ? i : i % 5) * 52, w);
         nav(B_COSAVE, 292, 170, ST_ACC, SY_check " Salva"); nav(B_COEDIT, 470, 130, ST_TXT, SY_close " Annulla"); return;
     }
     fm_place(0, 12, TOPH + 10, co_n ? CO_LW : 0);
-    nav(B_CONEW, 292, 120, ST_ACC, SY_person_add " Nuovo"); nav(B_COEDIT, 420, 120, co_sel >= 0 ? ST_TXT : ST_DIS, SY_edit " Modifica"); nav(B_CODEL, 548, 120, co_sel >= 0 ? ST_RED : ST_DIS, SY_delete " Elimina");
+    nav(B_CONEW, 292, 120, ST_ACC, SY_person_add " Nuovo"); nav(B_COEDIT, 420, 120, mia ? ST_TXT : ST_DIS, SY_edit " Modifica"); nav(B_CODEL, 548, 120, mia ? ST_RED : ST_DIS, SY_delete " Elimina");
     sc_co.x = 12; sc_co.y = CO_LY; sc_co.w = CO_LW; sc_co.h = h; sc_co.max = imax(0, co_nf * CO_ROW - h); sc_co.pos = imin(sc_co.pos, sc_co.max);
     for (i = sc_co.pos / CO_ROW; i < co_nf && i * CO_ROW - sc_co.pos < h; i++) { int a = CO_LY + i * CO_ROW - sc_co.pos, b = imin(a + CO_ROW, CO_LY + h); a = imax(a, CO_LY); if (b > a) add(B_ROW + i, 16, a, CO_LW - 8, b - a, ST_ROW, 0); }
     if (fm_on < 0) for (i = 0, y = CO_RY; i < co_nr && y + CO_RH < NAVY - 8; i++, y += CO_RH) if (co_r[i].k != 't' && co_r[i].k != 'N') add(B_ROW + 2000 + i, CO_CX + 8, y, CO_CW - 16, CO_RH - 2, ST_ROW, 0);
@@ -353,7 +376,8 @@ static void co_draw(void)
     if (co_ed) { if (fm_on < 0) textc(&f_txt, 0, TOPH + (PORT ? 560 : 300), W, 30, "Tocca un campo per scrivere, poi Salva.", C(ON_SURFACE_VAR)); return; }
     if (!co_n) {
         empty(TOPH + PG_H / 2 - 200, SY_contacts, "Nessun contatto", 0);
-        para(&f_txt, W / 2 - 290, TOPH + PG_H / 2 - 64, 580, "Tocca Nuovo per scriverne uno. Per averli tutti, esporta la rubrica del telefono in un file .vcf e spediscilo a te stesso: aprendolo da Posta (o da File) i contatti arrivano qui.", C(ON_SURFACE_VAR)); return;
+        para(&f_txt, W / 2 - 290, TOPH + PG_H / 2 - 64, 580, gl_sa() ? "Tocca Nuovo per scriverne uno. Per averli tutti, collega l'account Google in AppStorEight, alla voce Account; oppure esporta la rubrica del telefono in un file .vcf e aprilo da Posta o da File." :
+            "Tocca Nuovo per scriverne uno. Per averli tutti, esporta la rubrica del telefono in un file .vcf e spediscilo a te stesso: aprendolo da Posta (o da File) i contatti arrivano qui.", C(ON_SURFACE_VAR)); return;
     }
     card(12, CO_LY - 4, CO_LW, NAVY - CO_LY - 2); card(CO_CX, TOPH + 10, CO_CW, NAVY - TOPH - 16);
     if (!co_nf) textc(&f_txt, 12, CO_LY + 30, CO_LW, 30, "Nessuno con questo nome", C(ON_SURFACE_VAR));
@@ -362,11 +386,13 @@ static void co_draw(void)
         int k = co_fi[i], on = k == co_sel; y = CO_LY + i * CO_ROW - sc_co.pos;
         if (y >= cy1) break;
         if (on) rrect(18, y + 2, CO_LW - 22, CO_ROW - 4, 12, C(PRIMARY_BOX), 256); else { veil(B_ROW + i, 18, y + 2, CO_LW - 22, CO_ROW - 4, 12); if (i + 1 < co_nf) line(76, y + CO_ROW - 1, CO_LW - 86); }
-        co_face(26, y + 9, 19, CO[k].name); text(&f_txt, 76, y + (CO_ROW - f_txt.h) / 2, clip(&f_txt, CO[k].name, CO_LW - 92), on ? C(ON_PRIMARY_BOX) : C(ON_SURFACE));
+        if (co_misti && CO[k].gg) sym_at(CO_LW - 32, y + 19, 18, SY_account_circle, on ? C(ON_PRIMARY_BOX) : C(OUTLINE));
+        co_face(26, y + 9, 19, CO[k].name); text(&f_txt, 76, y + (CO_ROW - f_txt.h) / 2, clip(&f_txt, CO[k].name, CO_LW - (co_misti ? 116 : 92)), on ? C(ON_PRIMARY_BOX) : C(ON_SURFACE));
     }
     cy0 = sy0; cy1 = sy1; bar(&sc_co);
     if (co_sel < 0) { snprintf(b, sizeof b, co_n == 1 ? "1 contatto" : "%d contatti", co_n); empty_in(CO_CX, CO_CW, TOPH + PG_H / 2 - 110, SY_contacts, b, co_n == 1 ? "Toccalo per aprirlo" : "Toccane uno per aprirlo"); return; }
     {   char o[100]; const char *p = co_prop(co_sel, "ORG", 0); o[0] = 0; if (p) co_unesc(o, sizeof o, co_val(p), 0); if (!strcmp(o, CO[co_sel].name)) o[0] = 0;
+        if (CO[co_sel].gg) { i = strlen(o); snprintf(o + i, sizeof o - i, "%sDall'account Google", i ? "  •  " : ""); }
         co_face(CO_CX + 24, TOPH + 30, 32, CO[co_sel].name);
         text(&f_big, CO_CX + 108, TOPH + (o[0] ? 28 : 44), clip(&f_big, CO[co_sel].name, CO_CW - 126), C(ON_SURFACE)); if (o[0]) text(&f_txt, CO_CX + 108, TOPH + 68, clip(&f_txt, o, CO_CW - 126), C(ON_SURFACE_VAR)); }
     for (i = 0, y = CO_RY; i < co_nr && y + CO_RH < NAVY - 8; i++, y += CO_RH) {
@@ -378,6 +404,7 @@ static void co_draw(void)
         text(&f_txt, CO_CX + 64, y + 27, clip(&f_txt, v, CO_CW - 160), C(ON_SURFACE));
         if (a) textr(&f_lab, CO_CX + CO_CW - 24, y + (CO_RH - f_lab.h) / 2, act[a - kk], C(ACCENT));
     }
+    if (CO[co_sel].gg && i == co_nr && y < NAVY - 60 && fm_on < 0) textc(&f_small, CO_CX, NAVY - 44, CO_CW, 24, PORT ? "Si cambia dal telefono" : "Si cambia dal telefono, o da contacts.google.com", C(ON_SURFACE_VAR));
 }
 static void co_tap(int i)
 {
@@ -410,9 +437,9 @@ static int co_action(int id)
     switch (id) {
     case B_CONT: go(S_CONT); break;
     case B_CONEW: co_form(-1); fm_focus(0, -1); inval_all(); break;
-    case B_COEDIT: if (co_ed) co_browse(); else if (co_sel >= 0) co_form(co_sel); inval_all(); break;
+    case B_COEDIT: if (co_ed) co_browse(); else if (co_sel >= 0 && !CO[co_sel].gg) co_form(co_sel); inval_all(); break;
     case B_COSAVE: if (co_store()) say("Contatto salvato"); inval_all(); break;
-    case B_CODEL: if (co_sel >= 0) { ask(id, "Eliminare il contatto?", "Non si può recuperare.", "Elimina", 1); strlcpy(dlg.l2, CO[co_sel].name, 60); } break;
+    case B_CODEL: if (co_sel >= 0 && !CO[co_sel].gg) { ask(id, "Eliminare il contatto?", "Non si può recuperare.", "Elimina", 1); strlcpy(dlg.l2, CO[co_sel].name, 60); } break;
     default: return 0;
     }
     return 1;
@@ -420,13 +447,22 @@ static int co_action(int id)
 static int co_confirm(int act)
 {
     if (act != B_CODEL) return 0;
-    if (co_sel >= 0 && co_sel < co_n) { memmove(CO + co_sel, CO + co_sel + 1, (co_n - co_sel - 1) * sizeof CO[0]); co_n--; co_save(); }
+    if (co_sel >= 0 && co_sel < co_n && !CO[co_sel].gg) { memmove(CO + co_sel, CO + co_sel + 1, (co_n - co_sel - 1) * sizeof CO[0]); co_n--; co_save(); }
     co_sel = -1; co_load(); co_browse(); say("Contatto eliminato"); return 1;
 }
 
 // ---------------------------------------------------------- quello che chiama il sistema
 static void ct_draw(void) { co_draw(); fm_draw(); }
 static const char *ct_title(char *b, int n) { return co_ed == 2 ? "Nuovo contatto" : co_ed ? "Modifica contatto" : "Contatti"; }
+static void ct_start(void) { gl_nuovo("contatti.vcf", &co_gv); co_load(); }
+static void ct_second(void)                     // il sistema ha scaricato quelli nuovi, o li ha tolti
+{
+    char n[60]; int g, i;
+    if (co_ed || !gl_nuovo("contatti.vcf", &co_gv)) return;
+    n[0] = g = 0; if (co_sel >= 0 && co_sel < co_n) { strcpy(n, CO[co_sel].name); g = CO[co_sel].gg; }
+    co_load(); for (i = 0; i < co_n && (CO[i].gg != g || strcmp(CO[i].name, n)); i++) ;
+    co_sel = i < co_n && n[0] ? i : -1; co_filter(); co_rows(); if (scr == S_CONT) inval_all();
+}
 static struct scroll *ct_scroller(void) { return co_ed ? 0 : &sc_co; }
 static void ct_enter(int from) { co_enter(); }
 static int ct_reopen(int s) { go(S_CONT); return 1; }
@@ -444,5 +480,5 @@ static void ct_find(int load)
 }
 static int ct_found(int i) { if (i < 0) return 0; return co_look(i); }
 static const struct ap_word ct_words[] = {{B_CONT, "Contatti", "rubrica persone numeri telefono indirizzi compleanni"}, {0}};
-APP = {APP_HEAD("contatti", "Contatti"), .home = B_CONT, .ord = 100, .scr = {S_CONT}, .words = ct_words, .find_ord = 20, .sym = &ic_contacts, .hue = 23, .start = co_load, .reopen = ct_reopen, .enter = ct_enter, .layout = co_layout, .draw = ct_draw, .title = ct_title,
+APP = {APP_HEAD("contatti", "Contatti"), .home = B_CONT, .ord = 100, .scr = {S_CONT}, .words = ct_words, .find_ord = 20, .sym = &ic_contacts, .hue = 23, .start = ct_start, .second = ct_second, .reopen = ct_reopen, .enter = ct_enter, .layout = co_layout, .draw = ct_draw, .title = ct_title,
     .action = co_action, .confirm = co_confirm, .back = co_goback, .scroller = ct_scroller, .field = ct_field, .open = ct_open, .find = ct_find, .found = ct_found};

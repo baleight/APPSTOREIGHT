@@ -1,6 +1,7 @@
 nome Navigatore
-versione 1.0
+versione 1.1
 programmi nv
 breve Chrome sull'iPad, col tuo account Google
-testo I siti di oggi come sul computer: è Google Chrome, che gira sul tuo PC e si usa dall'iPad con le dita, la tastiera e due dita per ingrandire. Schede, traduzione, PDF e video con l'audio funzionano come lì.\nSe vuoi, accedi al tuo account Google una volta sola: resta aperto in Gmail, YouTube, Drive e Calendar. Senza account funziona lo stesso.\nServono il cavo USB e un PC con Linux acceso, dove gira il programma navigatore.py: è nel repository di AppStorEight, con le istruzioni. Quando il PC non c'è resta l'app Internet.
+testo I siti di oggi come sul computer: è Google Chrome, che gira sul tuo PC e si usa dall'iPad con le dita, la tastiera e due dita per ingrandire. Schede, traduzione, PDF e video con l'audio funzionano come lì.\nSe vuoi, accedi al tuo account Google una volta sola: resta aperto in Gmail, YouTube, Drive e Calendar. Senza account funziona lo stesso. Dal sistema 1.3 qui si dà anche il permesso per usare l'account in Posta, Agenda e Contatti.\nServono il cavo USB e un PC con Linux acceso, dove gira il programma navigatore.py: è nel repository di AppStorEight, con le istruzioni. Quando il PC non c'è resta l'app Internet.
+novita Il permesso per usare l'account Google in Posta, Agenda e Contatti: si parte da AppStorEight, alla voce Account (dal sistema 1.3).
 simbolo explore

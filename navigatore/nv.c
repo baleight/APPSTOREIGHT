@@ -6,11 +6,12 @@
  *   F x y w h ultimo W H JPEG     (numeri a 16 bit, ultimo a 8) un pezzo della pagina, che e' larga W e alta H; con l'ultimo il fotogramma e' intero e si risponde "a"
  *   A campioni            16 bit, stereo, 48000 Hz
  *   T titolo   M avviso   E errore   X Chrome si e' chiuso   C testo copiato   W 0|1 in Chrome si e' entrati con Google
+ *   O pronto | manca | no motivo | si cliente segreto gettone cose indirizzo      com'e' andata con g: il permesso di Google per le altre app (consenso.py)
  *   K 0  oppure  K 1 tipo x y w h     dove si scrive: che cosa ci va e dov'e' il cursore (y = -1: non si sa)    B 0|1 si puo' tornare indietro    G 0|1 la pagina e' a tutto schermo
  * Al PC, una riga per ogni cosa. Le manda l'interfaccia, qui passano e basta; V e v si ripetono a ogni collegamento
- *   V versione W H scuro tinta    a    t g|m|s|x dito x y (giu', muovi, su, lascia perdere)    x testo    c appunti dell'iPad    k tasto    s W H    v 0|1 si vede    o indirizzo    q chiudi
+ *   V versione W H scuro tinta    a    t g|m|s|x dito x y (giu', muovi, su, lascia perdere)    x testo    c appunti dell'iPad    k tasto    s W H    v 0|1 si vede    o indirizzo    q chiudi    g ? (il PC e' pronto?) oppure g posta,agenda,contatti,youtube
  * Solo per questo programma, dall'interfaccia:  N fotogramma mostrato    z 0|1 silenzio
- * All'interfaccia, sul descrittore 3:  P 0|1 nome del PC    D x y w h ultimo    S 0|1 si sente qualcosa    e, com'arrivano dal PC, T M E X C K B G W (a capo = \037)
+ * All'interfaccia, sul descrittore 3:  P 0|1 nome del PC    D x y w h ultimo    S 0|1 si sente qualcosa    e, com'arrivano dal PC, T M E X C K B G W O (a capo = \037)
  * GPL-2.0 o successiva */
 #define _GNU_SOURCE
 #include <arpa/inet.h>
@@ -129,7 +130,7 @@ static void messaggio(int t, unsigned char *b, size_t n)
 	switch (t) {
 	case 'F': if (pezzo(b, n)) perso(); break;
 	case 'A': audio(b, n); break;
-	case 'I': case 'T': case 'M': case 'E': case 'X': case 'C': case 'K': case 'B': case 'G': case 'W':
+	case 'I': case 'T': case 'M': case 'E': case 'X': case 'C': case 'K': case 'B': case 'G': case 'W': case 'O':
 		if (n > sizeof s - 8) n = sizeof s - 8;
 		s[0] = t == 'I' ? 'P' : t; s[1] = ' '; i = 2; if (t == 'I') { s[2] = '1'; s[3] = ' '; i = 4; }
 		for (size_t k = 0; k < n; k++) if (b[k] == '\n') s[i++] = 31; else if (b[k] >= 32) s[i++] = b[k];

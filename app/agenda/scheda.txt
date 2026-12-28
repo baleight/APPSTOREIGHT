@@ -1,5 +1,6 @@
 nome Agenda
-versione 1.0
+versione 1.1
 breve Impegni, promemoria e compleanni
-testo Il mese a colpo d'occhio e gli impegni di ogni giorno. Un impegno con l'ora può avvisarti con un suono, anche a schermo spento.\nApre gli inviti e i calendari in formato .ics. Se c'è l'app Contatti, mostra anche i compleanni.
+testo Il mese a colpo d'occhio e gli impegni di ogni giorno. Un impegno con l'ora può avvisarti con un suono, anche a schermo spento.\nApre gli inviti e i calendari in formato .ics. Se c'è l'app Contatti, mostra anche i compleanni; se colleghi l'account Google in AppStorEight (dal sistema 1.3), anche gli impegni di Google Calendar.
+novita Gli impegni di Google Calendar accanto ai tuoi, collegando l'account in AppStorEight (dal sistema 1.3). Un giorno con tanti impegni adesso scorre.
 simbolo calendar_today

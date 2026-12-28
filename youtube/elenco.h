@@ -13,6 +13,7 @@
 #define MINI_H 204
 #define N_LAV 40                                /* trasferimenti insieme, fra in corso e in attesa */
 #define N_FEED 6                                /* quante novita' per canale */
+#define N_CAN 120                               /* di quanti canali: come NV nell'app */
 static uint32_t *mini;
 
 /* ---- pezzi di testo. L'iPad ha le lettere dell'Europa occidentale: le altre diventano quelle che ci somigliano, faccine e segni si tolgono */
@@ -153,7 +154,7 @@ static void canale(struct js *j, int n)         /* chi e', dalla testata della s
 enum { L_NO, L_API, L_FEED, L_SUGG, L_MINI };
 struct lavoro { int che, parte, n, casella, w, h; char cosa, url[700]; CURL *c; struct curl_slist *righe; struct risposta r; };       /* parte: 1 = in corso */
 static struct lavoro lav[N_LAV]; static CURLM *molti; static int in_corso[5];
-static struct { int n, attesi; struct nov { char id[12], tit[160], can[80], cid[28], viste[32]; long quando; } v[60 * N_FEED]; int q; } nov;
+static struct { int n, attesi, guai, k, da; char chi[N_CAN][25]; struct nov { char id[12], tit[160], can[80], cid[28], viste[32]; long quando; } v[N_CAN * N_FEED]; int q; } nov;   /* chi: i k canali, chiesti fino a da; guai: quanti di fila senza rete */
 static struct lavoro *nuovo(int che, int n)
 {
     int i;
@@ -214,7 +215,7 @@ static void novita(const char *b, const char *cid)
     char can[80], tmp[400], id[20], dat[40]; const char *e, *f; int k;
     if (!fra(b, "<title>", "</title>", tmp, sizeof tmp)) return;
     pulito(can, sizeof can, tmp);
-    for (e = strstr(b, "<entry>"), k = 0; e && k < N_FEED && nov.q < 60 * N_FEED; e = strstr(e + 7, "<entry>"), k++) {
+    for (e = strstr(b, "<entry>"), k = 0; e && k < N_FEED && nov.q < N_CAN * N_FEED; e = strstr(e + 7, "<entry>"), k++) {
         struct nov *v = &nov.v[nov.q]; int y, m, d, hh, mi, ss; long long vis = -1;
         if (!fra(e, "<yt:videoId>", "</yt:videoId>", id, sizeof id) || !id_buono(id) || !(f = fra(e, "<title>", "</title>", tmp, sizeof tmp)) || !fra(f, "<published>", "</published>", dat, sizeof dat)) continue;
         if (sscanf(dat, "%d-%d-%dT%d:%d:%d", &y, &m, &d, &hh, &mi, &ss) != 6) continue;
@@ -238,17 +239,22 @@ static void novita_fine(void)
     }
     ev("f %d %d\n", nov.n, i);
 }
+static void feed_avanti(void)                   /* pochi per volta: le caselle dei trasferimenti servono anche alle miniature */
+{
+    const char *base = getenv("YT_SERVER"); struct lavoro *l; int i, k = 0;
+    for (i = 0; i < N_LAV; i++) k += lav[i].che == L_FEED;
+    for (; k < 8 && nov.da < nov.k && (l = nuovo(L_FEED, nov.n)); k++) snprintf(l->url, sizeof l->url, "%s/feeds/videos.xml?channel_id=%s", base ? base : "https://www.youtube.com", nov.chi[nov.da++]);
+}
 static void canali(int n, const char *file)     /* un canale per riga, scritto come una voce: "C", l'id e quello che segue, separati da tabulazioni; basta anche l'id */
 {
-    FILE *f = fopen(file, "r"); char r[600]; int q = 0; const char *base = getenv("YT_SERVER");
-    via(L_FEED, -1); nov.n = n; nov.q = nov.attesi = 0;
-    while (f && fgets(r, sizeof r, f) && q < 60) {
-        struct lavoro *l; char *id = strncmp(r, "C\t", 2) ? r : r + 2; int k = strcspn(id, "\t\r\n"); id[k] = 0;
-        if (strncmp(id, "UC", 2) || k != 24 || !(l = nuovo(L_FEED, n))) continue;
-        snprintf(l->url, sizeof l->url, "%s/feeds/videos.xml?channel_id=%s", base ? base : "https://www.youtube.com", id); q++; nov.attesi++;
+    FILE *f = fopen(file, "r"); char r[700];
+    via(L_FEED, -1); nov.n = n; nov.q = nov.guai = nov.k = nov.da = 0;
+    while (f && fgets(r, sizeof r, f) && nov.k < N_CAN) {
+        char *id = strncmp(r, "C\t", 2) ? r : r + 2; int k = strcspn(id, "\t\r\n"); id[k] = 0;
+        if (!strncmp(id, "UC", 2) && k == 24 && strspn(id, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_") == 24) strcpy(nov.chi[nov.k++], id);
     }
     if (f) fclose(f);
-    if (!q) ev("f %d 0\n", n);
+    if (!(nov.attesi = nov.k)) ev("f %d 0\n", n); else feed_avanti();
 }
 
 /* ---- il ciclo */
@@ -261,7 +267,7 @@ static void ordine(char *s)
     if (!*s || s[1] != ' ') return;
     n = atoi(s + 2); a = strchr(s + 2, ' '); a = a ? a + 1 : s + strlen(s);
     switch (*s) {
-    case 'X': via(L_API, n); if (nov.n == n) via(L_FEED, n); break;
+    case 'X': via(L_API, n); if (nov.n == n) { nov.da = nov.k; via(L_FEED, n); } break;
     case 'H': chiedi(n, 'b', "browse", "\"browseId\":\"FEwhat_to_watch\""); break;
     case 'C':
         if (!*a || a[1] != ' ') break;
@@ -298,7 +304,13 @@ static void arrivato(struct lavoro *l, CURLcode e)
         if (*g.segno) { snprintf(err, sizeof err, "k %d %c ", n, cosa); evl(err, -1, g.segno); }
         ev("f %d %d\n", n, g.quante); return;
     }
-    if (l->che == L_FEED) { if (!e && s == 200) novita(l->r.b, strrchr(l->url, '=') + 1); else fprintf(stderr, "canale: %s, HTTP %ld\n", curl_easy_strerror(e), s); finito_l(l); if (!--nov.attesi) { if (!nov.q && (e || s != 200)) ev("e %d Internet non risponde\n", nov.n); else novita_fine(); } return; }
+    if (l->che == L_FEED) {
+        if (!e && s == 200) novita(l->r.b, strrchr(l->url, '=') + 1); else fprintf(stderr, "canale: %s, HTTP %ld\n", curl_easy_strerror(e), s);
+        finito_l(l); nov.guai = e ? nov.guai + 1 : 0;
+        if (nov.guai >= 8) { nov.attesi -= nov.k - nov.da; nov.da = nov.k; }           /* la rete non c'e': inutile provarli tutti */
+        if (!--nov.attesi) { if (!nov.q && (e || s != 200)) ev("e %d Internet non risponde\n", nov.n); else novita_fine(); }
+        return;
+    }
     if (l->che == L_SUGG) {
         struct js_mem m = {0}; struct js *j = !e && s == 200 && l->r.b ? js_leggi(&m, l->r.b) : 0, *x; char o[800], t[100]; int k = snprintf(o, sizeof o, "u %d", l->n);
         for (x = js_in(j, "1.0"); x && k < 640; x = x->dopo) { pulito(t, sizeof t, js_testo(x, "")); if (*t) k += snprintf(o + k, sizeof o - k, "\t%s", t); }
@@ -315,6 +327,7 @@ static void servizio(void)
         for (i = 0; i < N_LAV; i++) if (lav[i].che > L_API && !lav[i].parte && in_corso[lav[i].che] < insieme[lav[i].che]) { rete_prepara(lav[i].c, lav[i].url, 0, "Mozilla/5.0", 0, 2 << 20, &lav[i].r); parti(&lav[i]); }
         curl_multi_perform(molti, &vivi);
         while ((g = curl_multi_info_read(molti, &i))) if (g->msg == CURLMSG_DONE) { struct lavoro *l = 0; curl_easy_getinfo(g->easy_handle, CURLINFO_PRIVATE, (char **)&l); if (l) arrivato(l, g->data.result); }
+        feed_avanti();
         for (r = i = 0; i < N_LAV; i++) r |= lav[i].che > L_API && !lav[i].parte && in_corso[lav[i].che] < insieme[lav[i].che];
         curl_multi_poll(molti, &w, 1, r ? 0 : vivi ? 1000 : 20000, 0);
         if (!w.revents) continue;

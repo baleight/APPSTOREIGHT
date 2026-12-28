@@ -23,9 +23,9 @@ Senza Wi-Fi, col cavo e Linux acceso, dal PC: `python3 -I app/negozio.py install
 
 | App | Che cosa fa | Che cosa le serve |
 |---|---|---|
-| Agenda | impegni, promemoria e compleanni | |
+| Agenda | impegni, promemoria e compleanni; se vuoi, anche gli impegni di Google Calendar | |
 | Calcolatrice | i conti di tutti i giorni | |
-| Contatti | la rubrica; legge i file `.vcf` | |
+| Contatti | la rubrica; legge i file `.vcf` e, se vuoi, i contatti di Google | |
 | Cornice | le tue foto a tutto schermo, una dopo l'altra; col cavo lo schermo resta sempre acceso | |
 | Disegno | un foglio bianco e dieci colori | |
 | Foto | guarda le immagini e sceglie lo sfondo | |
@@ -38,14 +38,14 @@ Senza Wi-Fi, col cavo e Linux acceso, dal PC: `python3 -I app/negozio.py install
 | Navigatore | Google Chrome, che gira sul PC e si usa dall'iPad: i siti di oggi, coi video e l'audio; se vuoi, il tuo account Google | il cavo e un PC con Linux: vedi [`navigatore/`](navigatore/) |
 | Notizie | i titoli dei giornali e gli articoli, puliti | Wi-Fi |
 | Pannello | sulla scrivania: lo stato del PC, i suoi comandi, le sessioni e i permessi di Claude Code | il cavo e un PC con Linux: vedi [`pannello/`](pannello/) |
-| Posta | le email (IMAP e SMTP); non Outlook e Hotmail | Wi-Fi |
+| Posta | le email (IMAP e SMTP), Gmail anche con l'account Google; non Outlook e Hotmail | Wi-Fi |
 | Terminale | la riga di comando di Linux | |
 | Video | i video copiati e convertiti dal PC | il PC, una volta |
 | Wiki | Wikipedia, dizionario e traduttore, in italiano | Wi-Fi |
 | YouTube | cerca e guarda i video, anche solo audio e a schermo spento; iscrizioni, cronologia e video salvati restano sull'iPad, senza account | Wi-Fi |
 
 **Che cosa è stato provato.** Tutte sono provate sul PC con prove automatiche, e su un iPad 1 da 64 GB con tocchi simulati. **Mai provati**: Posta con una
-casella vera (solo con un server di prova), l'accesso a un account Google, e l'audio di YouTube e del Navigatore ascoltato da una persona. Per le due app che
+casella vera (solo con un server di prova), l'account Google in qualunque app (solo con un Google finto), e l'audio di YouTube e del Navigatore ascoltato da una persona. Per le due app che
 usano il PC: [Pannello](pannello/README.md#che-cosa-è-stato-provato), [Navigatore](navigatore/README.md#che-cosa-è-stato-provato).
 
 ## Sicurezza
