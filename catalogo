@@ -1,7 +1,7 @@
 AppStorEight 1
-serie 4
-data 2026-12-27
-icone icone-f8b1feadca.png 5199 f8b1feadca86e281ace62e58f8deda1ca639ac13f1d676d39ab413390c90e86f
+serie 6
+data 2026-12-28
+icone icone-d4c5236471.png 5901 d4c523647183aa210984512fc905243737f6c3028f65177767bf691056050f6d
 
 app agenda
 nome Agenda
@@ -39,6 +39,18 @@ tinta 23
 breve Nomi, telefoni, indirizzi e compleanni
 testo La rubrica, con la ricerca e le schede da compilare. Per portarla dal telefono, esporta i contatti in un file .vcf e aprilo da File, da Internet o da un messaggio di Posta.\nSe ci sono le altre app, da una scheda si scrive una email, si cerca l'indirizzo in Mappe e i compleanni compaiono in Agenda.
 
+app cornice
+nome Cornice
+versione 1.0
+api 2
+file pacchetti/cornice-1.0.app
+peso 270331
+sha256 2a0f1600743504319404c84874d73e78dbabd15148dce0d4a032a248c75b89d3
+icona 3
+tinta 11
+breve Le tue foto a tutto schermo, una dopo l'altra
+testo L'iPad diventa una cornice: le foto scorrono da sole, ogni 5 secondi o fino a un'ora, con una dissolvenza. Due foto in piedi stanno affiancate, e puoi avere l'ora e la data in un angolo.\nCol cavo attaccato lo schermo resta sempre acceso; a batteria si spegne come al solito. Se vuoi, parte da sola quando l'iPad è in carica e nessuno lo usa.\nMostra le foto dei Documenti e quelle copiate dal PC con archivio.py: tutte, o solo gli album che scegli.
+
 app disegno
 nome Disegno
 versione 1.0
@@ -46,22 +58,23 @@ api 2
 file pacchetti/disegno-1.0.app
 peso 13034
 sha256 5f52f433ca3d2bc9c003915bce24156751e86cd64e957809a8ee65ec57571268
-icona 3
+icona 4
 tinta 8
 breve Un foglio bianco e dieci colori
 testo Si disegna col dito: dieci colori, quattro spessori, la gomma e Annulla. I disegni restano nei Documenti come immagini PNG e si possono riprendere più tardi.
 
 app foto
 nome Foto
-versione 1.0
+versione 1.1
 api 2
-file pacchetti/foto-1.0.app
-peso 243390
-sha256 a89035a3393b4b2447f3d3484e81873d3e2b7247a3e70d8d70a1f03a3e9d9f63
-icona 4
+file pacchetti/foto-1.1.app
+peso 245247
+sha256 18cac8f3a3e6398aed54cb4fce37a61aaac9b80ba153982109fa1e69e683c342
+icona 5
 tinta 21
 breve Guarda le immagini e scegli lo sfondo
 testo Mostra le immagini JPEG e PNG dei Documenti e quelle copiate dal PC. Si ingrandiscono con due dita, scorrono da sole e possono diventare lo sfondo della Home.\nPremendo insieme Power e Home si fotografa lo schermo: la trovi qui.
+novita Le foto si raddrizzano da sole, come le ha scattate il telefono. Più sicura: si aprono in un programma senza permessi (dal sistema 1.2).
 
 app giochi
 nome Giochi
@@ -70,46 +83,49 @@ api 2
 file pacchetti/giochi-1.0.app
 peso 40912
 sha256 4bbdbc72ec2a1c5fe5b126ff94454d55ec2be9fd4a6f00ba5ee7007760f40eaa
-icona 5
+icona 6
 tinta 5
 breve Otto giochi, anche senza Internet
 testo Memoria, Quindici, Campo minato, Quattro in fila, Scacchi, Sudoku, Solitario e 2048. A Quattro in fila e a Scacchi si gioca contro l'iPad. Scacchi e Sudoku hanno tre livelli.
 
 app libri
 nome Libri
-versione 1.0
+versione 1.1
 api 2
-file pacchetti/libri-1.0.app
-peso 3025170
-sha256 fd81d1896b88f3f871310713042753a033bf059fedc2a39f34c014d03000345a
-icona 6
+file pacchetti/libri-1.1.app
+peso 3027300
+sha256 41e3a6d238148db094568a77240aa27d18de14007cea5bc0d788ecd0d1cf9340
+icona 7
 tinta 13
 breve Leggi libri, EPUB e PDF
 testo Apre testi, EPUB e PDF, ricorda dove eri arrivato e ha l'indice, la ricerca, tre grandezze per i caratteri e tre colori per la pagina.\nNella Biblioteca trovi i libri gratuiti di Project Gutenberg, anche in italiano. Se c'è l'app Wiki, tenendo il dito su una parola la cerchi nel dizionario.
+novita Più sicura: libri e PDF si aprono in un programma senza permessi e senza rete (dal sistema 1.2).
 
 app mappe
 nome Mappe
-versione 1.0
+versione 1.1
 api 2
-file pacchetti/mappe-1.0.app
-peso 18252
-sha256 b818e5156a78d7e46a1f42c20b0c29ece23abc34f27aeff08c531dbf752a8bb0
-icona 7
+file pacchetti/mappe-1.1.app
+peso 18396
+sha256 c9c6633ae17e156d8ad6d0b2fcb8295c8adcffe6812a805c654a5c34d6ac68b5
+icona 8
 tinta 18
 breve Le carte stradali di tutto il mondo
 testo Le carte di OpenStreetMap: si spostano con un dito, si ingrandiscono con due, e si cercano città, vie e luoghi. Serve Internet.
+novita Più sicura: le carte si scaricano con un programma senza permessi (dal sistema 1.2).
 
 app meteo
 nome Meteo
-versione 1.0
+versione 1.1
 api 2
-file pacchetti/meteo-1.0.app
-peso 16497
-sha256 93399caff9e400ce814ba12b5b2aba1119c745414fc5005689b18620d00573ea
-icona 8
+file pacchetti/meteo-1.1.app
+peso 16212
+sha256 278391ada6274e85a6b6a9d4b6cc5ee38de25767633b99b02d8f258a5a52b445
+icona 9
 tinta 1
 breve Il tempo di oggi e dei prossimi giorni
 testo Temperatura, pioggia e vento, ora per ora e giorno per giorno, nella città che scegli. I gradi si vedono anche nella Home. I dati sono di open-meteo.com.
+novita Più sicura: le previsioni si scaricano con un programma senza permessi (dal sistema 1.2).
 
 app monitor
 nome Monitor
@@ -118,7 +134,7 @@ api 2
 file pacchetti/monitor-1.1.app
 peso 11259
 sha256 9137e32246d37d4780922668d3a1eefde7d09d0d504dd3191ad31dff713cdab9
-icona 9
+icona 10
 tinta 22
 breve Processore, memoria e programmi
 testo I grafici di processore, memoria e rete negli ultimi due minuti, e l'elenco dei programmi in funzione, che si possono chiudere.
@@ -126,15 +142,28 @@ novita Le misure della memoria interna sono quelle vere di ogni iPad.
 
 app musica
 nome Musica
-versione 1.0
+versione 1.1
 api 2
-file pacchetti/musica-1.0.app
-peso 79537
-sha256 e0f6036c1433774bdffbf8a774a10f334359d406fb08a801e8d984a44c776fbb
-icona 10
+file pacchetti/musica-1.1.app
+peso 79787
+sha256 0bc5259498dfe889b2e5f2e9a9596482cfb68d1991aaf1ababb0be682538b51c
+icona 11
 tinta 7
 breve Brani MP3, radio e podcast
 testo Suona i brani MP3 copiati dal PC, le radio su Internet e i podcast. Continua mentre usi le altre app e a schermo spento.\nLe radio che mancano si aggiungono nel file radio.txt dei Documenti.
+novita Più sicura: radio e podcast suonano in un programma senza permessi, che non vede i tuoi documenti (dal sistema 1.2).
+
+app navigatore
+nome Navigatore
+versione 1.0
+api 2
+file pacchetti/navigatore-1.0.app
+peso 167614
+sha256 d1e7b082ea88dcaf49aa07b0fbc6665c053ba9d7e768b189930a09d5fb6f6891
+icona 12
+tinta 13
+breve Chrome sull'iPad, col tuo account Google
+testo I siti di oggi come sul computer: è Google Chrome, che gira sul tuo PC e si usa dall'iPad con le dita, la tastiera e due dita per ingrandire. Schede, traduzione, PDF e video con l'audio funzionano come lì.\nSe vuoi, accedi al tuo account Google una volta sola: resta aperto in Gmail, YouTube, Drive e Calendar. Senza account funziona lo stesso.\nServono il cavo USB e un PC con Linux acceso, dove gira il programma navigatore.py: è nel repository di AppStorEight, con le istruzioni. Quando il PC non c'è resta l'app Internet.
 
 app notizie
 nome Notizie
@@ -143,7 +172,7 @@ api 2
 file pacchetti/notizie-1.0.app
 peso 17841
 sha256 840c4906de2b847ed49d5169d9064201d753955166b054df7f0c0713adbecc43
-icona 11
+icona 13
 tinta 10
 breve I titoli dei giornali, facili da leggere
 testo I titoli di ANSA, RaiNews, Repubblica e Sky TG24. Gli articoli si aprono puliti, a pagine, come in un libro. I notiziari che mancano si aggiungono nel file notizie.txt dei Documenti.
@@ -155,22 +184,23 @@ api 2
 file pacchetti/pannello-1.0.app
 peso 37614
 sha256 c5fee6abfefeee1e6155c79fa676113cd7f8e9e1a9cbcd41354ab0b0c18e82a6
-icona 12
+icona 14
 tinta 16
 breve Lo stato del PC e i suoi comandi
 testo L'iPad sulla scrivania mostra processore, memoria, dischi e rete del PC, e lo comanda col tocco: volume, musica, spazi di lavoro, programmi, blocco dello schermo.\nSe usi Claude Code, mostra le sue quote e le sue sessioni, e quando chiede un permesso puoi rispondere da qui.\nServono il cavo USB e un PC con Linux, dove gira il programma pannello.py: è nel repository di AppStorEight, con le istruzioni.
 
 app posta
 nome Posta
-versione 1.0
+versione 1.1
 api 2
-file pacchetti/posta-1.0.app
-peso 74296
-sha256 36e2415b7a31493f46e177b087e785382543c05eb699ce0da2d6fa45e8b2f26f
-icona 13
+file pacchetti/posta-1.1.app
+peso 75287
+sha256 080f510c4ce8155a1cb101ed3467b66c064dcc0f3d01d05640eda7ce6b5a8fbd
+icona 15
 tinta 15
 breve Leggi e scrivi le email
 testo Per le caselle che si aprono con una password, con collegamento cifrato (IMAP e SMTP). Le caselle Outlook, Hotmail e Live non vanno, perché Microsoft non accetta più le password. Con Gmail e iCloud serve una password per le app.\nLegge gli allegati, e ogni quarto d'ora guarda se c'è posta nuova, senza suoni.
+novita Più sicura: i messaggi si aprono in un programma senza permessi, che non vede il resto dell'iPad (dal sistema 1.2). Corretto un errore con gli a capo nascosti negli indirizzi.
 
 app terminale
 nome Terminale
@@ -179,22 +209,23 @@ api 2
 file pacchetti/terminale-1.0.app
 peso 15621
 sha256 3c6c84688148501e37c3d06e8f23806f9f5fb67f03b5865670f105405628c3be
-icona 14
+icona 16
 tinta 6
 breve La riga di comando di Linux
 testo Una shell di Linux con la sua tastiera, i colori, tre grandezze per i caratteri e lo storico da scorrere col dito. Qui sei l'amministratore del sistema: un comando sbagliato può fare danni.
 
 app video
 nome Video
-versione 1.0
+versione 1.1
 api 2
-file pacchetti/video-1.0.app
-peso 405370
-sha256 7ed642644cabbfa5e45935efb01f8e97a2343c4cd44bce108f685cd38c6f052c
-icona 15
+file pacchetti/video-1.1.app
+peso 407337
+sha256 c0915008c9e4fc38514c329895a31b7157e6578676af3f31171a945643461c49
+icona 17
 tinta 4
 breve I tuoi video, copiati dal PC
 testo Mostra i video copiati dal PC con archivio.py, che li converte nel formato adatto a questo iPad. Schermo piccolo o intero, pausa, salti avanti e indietro.
+novita Più sicura: i video si aprono in un programma senza permessi e senza rete (dal sistema 1.2).
 
 app wiki
 nome Wiki
@@ -203,20 +234,20 @@ api 2
 file pacchetti/wiki-1.0.app
 peso 19563
 sha256 d1b4a2bb1365285146ff27240e125bf4fcdc96293fba3682663dbf90f2036622
-icona 16
+icona 18
 tinta 2
 breve Wikipedia, dizionario e traduttore
 testo Le voci di Wikipedia in italiano, il dizionario di Wikizionario e un traduttore. Tenendo il dito su una parola, in quasi tutto quello che leggi, la cerchi qui. Serve Internet.
 
 app youtube
 nome YouTube
-versione 1.0
+versione 2.0
 api 2
-file pacchetti/youtube-1.0.app
-peso 169311
-sha256 d50b6a023a121f8cbd8cffba4dbf7c3cde04f54345cb4a1c4cfd07b3de71e31a
-icona 17
+file pacchetti/youtube-2.0.app
+peso 2710503
+sha256 7ea78d361bf6a31be5384a6fc352eec08e73d2cef478114507177d9480acb5f8
+icona 19
 tinta 9
-breve Cerca e guarda i video di YouTube
-testo Serve il PC collegato col cavo USB e il programma servizi.sh acceso: è il PC a preparare i video per questo iPad. Schermo piccolo o intero, pausa e salti.
-firma 1qFT8PilerqWBllnHkx8+Fo0ZxOUee3PIUenYz8m2XSMjT5lpoaBCMGu83Q1PW6hu164dVOqZEZ5mGhghgShDA==
+breve Cerca, segui i canali e guarda i video
+testo Funziona da sola col Wi-Fi, senza PC. Consigliati, ricerca coi suggerimenti, canali e playlist, video fino a 480p a tutto schermo o piccoli in un angolo mentre cerchi altro. Con Solo audio continui ad ascoltare anche a schermo spento.\nSenza account: iscrizioni, cronologia e Guarda più tardi restano sull'iPad, nella cartella YouTube dei Documenti.\nLe dirette e i video con un limite d'età non si vedono.
+firma uQWm6INqCTYOW7qQZQ2QqY6SFPXdUfk6CNpLYgh3XkQqAXFO2PK5Ydbc40/y7S3hHeIixRK44Y0W8BC0AP8aCQ==

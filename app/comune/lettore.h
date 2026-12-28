@@ -5,6 +5,7 @@
 #define VY1 (VY0 + 576)
 #define VBY (PORT && v_h && v_h < 576 ? VY0 + v_h : VY1)       // barra del tempo: in verticale subito sotto l'immagine
 #define VBX 92                                  // da dove comincia la barra: prima e dopo ci sono i tempi
+#include "comune/gabbia.h"
 static int v_pid, v_in = -1, v_ev = -1, v_wait, v_pause, v_fin, v_pos, v_dur, v_snd = 1, v_small, v_h, v_pw;
 static unsigned *v_px; static char v_id[400], v_err[96]; static long v_t0;     // v_id: il file, o il nome che gli da' YouTube
 static const char *v_name(char *b, int n);      // il titolo, intero
@@ -14,9 +15,9 @@ static void v_stop(void) { if (v_pid) { kill(v_pid, SIGTERM); v_close(); } v_wai
 static void v_start(void)
 {
     static char port[] = "3129", ip4[] = PROXY_IP, a1[2], a2[5], a3[5], a4[5]; int fd; long p;
-    static char *av[] = {(char *)VIDEOBIN, ip4, port, v_id, a1, a2, a3, a4, 0}, *ev[] = {(char *)"NSIPAD_SHM=" RUNDIR "/video.fb", 0};
+    static char *av[] = {(char *)VIDEOBIN, ip4, port, v_id, a1, a2, a3, a4, 0}, *ev[] = {(char *)"NSIPAD_SHM=" RUNDIR "/video.fb", (char *)(V_LOCAL ? "GABBIA=ascolto" : "X="), 0};
     v_stop(); ap_hush();                        // la musica si ferma
-    if (!v_px && (fd = open(RUNDIR "/video.fb", O_RDWR | O_CREAT | O_CLOEXEC, 0600)) >= 0) {
+    if (!v_px && (fd = gb_apri(RUNDIR "/video.fb", GB_ASC)) >= 0) {
         if (!my_syscall2(__NR_ftruncate, fd, PG_AREA * 4)) { p = my_syscall6(__NR_mmap2, 0, PG_AREA * 4, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0); if ((unsigned long)p < (unsigned long)-4095) v_px = (unsigned *)p; }
         close(fd);
     }

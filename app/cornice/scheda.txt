@@ -1,0 +1,6 @@
+nome Cornice
+versione 1.0
+programmi cornice
+breve Le tue foto a tutto schermo, una dopo l'altra
+testo L'iPad diventa una cornice: le foto scorrono da sole, ogni 5 secondi o fino a un'ora, con una dissolvenza. Due foto in piedi stanno affiancate, e puoi avere l'ora e la data in un angolo.\nCol cavo attaccato lo schermo resta sempre acceso; a batteria si spegne come al solito. Se vuoi, parte da sola quando l'iPad è in carica e nessuno lo usa.\nMostra le foto dei Documenti e quelle copiate dal PC con archivio.py: tutte, o solo gli album che scegli.
+simbolo wall_art

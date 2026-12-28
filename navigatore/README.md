@@ -1,0 +1,60 @@
+# Navigatore: il programma per il PC
+
+Con l'app **Navigatore** l'iPad apre i siti di oggi: è Google Chrome, che gira sul PC e si usa dall'iPad con le dita. Un browser moderno non sta
+nei 256 MB di memoria dell'iPad 1, quindi il lavoro pesante lo fa il PC: all'iPad arrivano le immagini della pagina e l'audio, al PC tornano tocchi
+e tasti. Quando il PC non c'è, sull'iPad resta l'app Internet.
+
+## Cominciare
+
+Servono l'app Navigatore, che si installa da AppStorEight, il **cavo USB** e un PC con **Linux** e:
+
+- Google Chrome, o il Chromium del tuo sistema (non le versioni Snap o Flatpak)
+- Python 3.10 o più nuovo, `bubblewrap`, `pixman` e `libjpeg-turbo` (la libreria `libturbojpeg`)
+- per l'audio `pactl` e `parec`, nel pacchetto `pulseaudio-utils` o `libpulse`; senza funziona, ma muto
+
+```sh
+python3 navigatore/navigatore.py controlla   # dice se manca qualcosa
+python3 navigatore/navigatore.py             # prova: resta aperto finché non premi Ctrl+C
+python3 navigatore/navigatore.py installa    # parte da solo quando entri nel PC (systemd); "togli" per tornare indietro
+```
+
+Apri il Navigatore sull'iPad: Chrome compare da solo. Se il cavo si stacca, le pagine restano aperte sul PC per dieci minuti e tornano com'erano.
+Quando chiudi l'app, si chiude anche Chrome; le schede si ritrovano la volta dopo.
+
+## Usarlo
+
+- Un dito tocca e scorre, due dita ingrandiscono, il dito fermo fa quello che sul PC fa il tasto destro.
+- La tastiera compare da sola dove si scrive. **A-** e **A+** cambiano la grandezza della pagina, **Pagina intera** toglie le barre.
+- **Indietro** chiude prima menu e avvisi, poi torna alla pagina di prima; dalla prima pagina esce. Se il sito l'ha aperto un'altra app, si torna lì.
+- Copia e Incolla valgono anche fra il Navigatore e le altre app.
+- I file scaricati vanno sul PC, nella cartella `iPad` dentro Scaricati. Da lì si scelgono anche quelli da mandare a un sito.
+
+## L'account Google
+
+È facoltativo. In AppStorEight tocca **Account**, poi **Entra**: si apre la pagina di Google, e da lì in poi Gmail, YouTube, Drive, Calendar e gli altri
+siti di Google ti riconoscono. La password la leggono solo Chrome e Google: all'iPad arriva l'immagine della pagina, e il programma del PC guarda solo
+**se** c'è un accesso, mai i suoi dati. Le altre app dell'iPad (Posta, Agenda, YouTube...) per ora non usano questo accesso.
+
+## Sicurezza e dati personali
+
+- **Il collegamento** passa solo dal cavo. È il PC che chiama l'iPad: sul PC non si apre nessuna porta. Dall'iPad si accettano solo tocchi, testo, tasti
+  e indirizzi `http`.
+- **Chrome è chiuso in un recinto** (`bubblewrap`): dei tuoi file vede solo la cartella degli scaricamenti dell'iPad. Ha un profilo suo: non tocca
+  il Chrome che usi sul PC, e non ne vede password e accessi.
+- **Sono spenti** estensioni, sincronizzazione, password salvate, posizione, microfono, videocamera, notifiche, stampa e strumenti di sviluppo. I siti
+  non possono aprire i file del PC, il PC stesso o l'iPad.
+- **Accessi, cookie e cronologia** stanno in `~/.local/share/navigatore`, leggibili solo dal tuo utente. `navigatore.py dimentica` li cancella.
+- Chi ha in mano l'iPad col cavo attaccato usa Chrome con il tuo account: metti un codice allo schermo, in Sistema.
+- Google e i siti che apri ricevono gli stessi dati che ricevono da un Chrome normale.
+
+## Che cosa è stato provato
+
+Sul PC, con prove automatiche e Chrome vero (`sorgenti/test/test_navigatore_pc.py`, nel repository del sistema). Su un iPad 1 da 64 GB, con tocchi
+simulati: siti, schede, tastiera, menu, avvisi, scaricamenti, scelta di un file, copia e incolla, due dita, un video di YouTube. **Mai provati**: l'accesso a un
+account Google vero, l'audio a orecchio, le dita vere, e i PC con una distribuzione diversa da Arch.
+
+## Come funziona
+
+`schermo.py` è un piccolo schermo Wayland che esiste solo per Chrome: raccoglie quello che disegna e gli passa tocchi e testo. `navigatore.py` manda all'iPad
+i pezzi cambiati come JPEG, prima alla svelta e poi nitidi. Sull'iPad li riceve `nv.c`, dentro una gabbia che non vede i tuoi documenti; in cima a quel file è
+scritto che cosa si dicono. L'app che si tocca è in `app/navigatore/`.

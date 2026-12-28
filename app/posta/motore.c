@@ -2562,15 +2562,21 @@ static const char *po_mime(const char *n)
 	return "application/octet-stream";
 }
 
-static int po_file(const char *path) /* un allegato, in coda al messaggio */
+static int po_file(char *path) /* un allegato, in coda al messaggio: "percorso", o "percorso TAB nome" se e' una copia fatta per noi, che poi non serve piu' */
 {
+	char *nome = strchr(path, '\t');
 	const char *b = strrchr(path, '/'), *q;
 	unsigned char *d;
 	struct stat st;
-	FILE *f = fopen(path, "r");
+	FILE *f;
 	size_t n;
 
-	b = b ? b + 1 : path;
+	if (nome)
+		*nome++ = 0;
+	b = nome ? nome : b ? b + 1 : path;
+	f = fopen(path, "r");
+	if (nome)
+		unlink(path);
 	if (f == NULL || fstat(fileno(f), &st)) {
 		if (f)
 			fclose(f);

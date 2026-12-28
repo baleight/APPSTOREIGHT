@@ -1,6 +1,6 @@
 nome YouTube
-versione 1.0
-programmi video
-breve Cerca e guarda i video di YouTube
-testo Serve il PC collegato col cavo USB e il programma servizi.sh acceso: è il PC a preparare i video per questo iPad. Schermo piccolo o intero, pausa e salti.
+versione 2.0
+programmi yt
+breve Cerca, segui i canali e guarda i video
+testo Funziona da sola col Wi-Fi, senza PC. Consigliati, ricerca coi suggerimenti, canali e playlist, video fino a 480p a tutto schermo o piccoli in un angolo mentre cerchi altro. Con Solo audio continui ad ascoltare anche a schermo spento.\nSenza account: iscrizioni, cronologia e Guarda più tardi restano sull'iPad, nella cartella YouTube dei Documenti.\nLe dirette e i video con un limite d'età non si vedono.
 simbolo play_circle

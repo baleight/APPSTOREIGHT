@@ -3,6 +3,7 @@
 // aperta; qui stanno quelli a schermo. La posizione e' in pixel del mondo al livello 19: bastano interi, niente seni.
 #include "ipadui.h"
 #include "icona.h"
+#include "comune/gabbia.h"
 #define MP_SLOTS 48                             // 12 MB; uno schermo ne usa al massimo 30
 #define MP_DIR RUNDIR "/mappa"
 #define MP_SAVE DOCDIR "/mappe.txt"
@@ -69,7 +70,7 @@ static void mp_zoom(int z, int sx, int sy)      // nuovo livello, tenendo fermo 
 static void mp_start(void)
 {
     static char px[64]; static char *av[] = {(char *)NSDIR "/nsfb", (char *)"--app", (char *)"mappe", px, (char *)MP_DIR, 0};
-    static char *ev[] = {(char *)"PATH=/bin", (char *)"HOME=" RUNDIR, 0};
+    static char *ev[] = {(char *)"PATH=/bin", (char *)"HOME=" RUNDIR, (char *)"GABBIA=browser", 0};
     mp_try = t_ms; mp_wifi = wifi_on();
     if (mp_pid || !exists(av[0])) return;
     strlcpy(px, mp_wifi ? "-" : "http://" PROXY_IP ":3128", sizeof px);
@@ -106,7 +107,7 @@ static void mp_open(void)
         if (z >= MP_ZMIN && z <= MP_ZMAX && x >= 0 && x < MP_WORLD && y >= 0 && y < MP_WORLD) { mp_x = x; mp_y = y; mp_z = z; }
     }
     if (!exists(NSDIR "/nsfb")) { say("Le mappe hanno bisogno del browser, che non c'è"); return; }
-    mkdir(MP_DIR, 0755); mp_clean();
+    gb_cart(MP_DIR, GB_RETE, 1); mp_clean();
     p = my_syscall6(__NR_mmap2, 0, MP_SLOTS * 65536L * 4, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if ((unsigned long)p >= (unsigned long)-4095) { say("Memoria insufficiente per le mappe"); return; }
     mp_px = (unsigned *)p; mp_start();

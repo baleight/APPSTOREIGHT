@@ -1,12 +1,16 @@
 # AppStorEight
 
-Lo store di [Linux per iPad 1](https://github.com/baleight/PadEightOS): 18 app da aggiungere al sistema. L'iPad le scarica da qui.
+Lo store di [Linux per iPad 1](https://github.com/baleight/PadEightOS): 20 app da aggiungere al sistema. L'iPad le scarica da qui.
 
-| Tutte installate | Lo store | Meteo |
+| Tutte installate | Lo store | YouTube |
 |---|---|---|
-| <img src="immagini/home.png" width="280" alt="La Home con tutte le app installate"> | <img src="immagini/negozio.png" width="280" alt="L'elenco delle app, ognuna col bottone Installa"> | <img src="immagini/meteo.png" width="280" alt="Il meteo di oggi e dei prossimi giorni"> |
-| **Scacchi**, uno degli otto giochi | **Musica** | **Agenda** |
-| <img src="immagini/scacchi.png" width="280" alt="Una partita a scacchi contro l'iPad"> | <img src="immagini/musica.png" width="280" alt="Il lettore di musica con l'elenco dei brani"> | <img src="immagini/agenda.png" width="280" alt="Il calendario del mese"> |
+| <img src="immagini/home.png" width="280" alt="La Home con tutte le app installate"> | <img src="immagini/negozio.png" width="280" alt="L'elenco delle app, ognuna col bottone Installa"> | <img src="immagini/youtube.png" width="280" alt="I video consigliati, la ricerca e gli argomenti"> |
+| **Navigatore**: i siti di oggi | **Cornice** | **Scacchi**, uno degli otto giochi |
+| <img src="immagini/navigatore.png" width="280" alt="Google Chrome sull'iPad, con la pagina GitHub di questo progetto"> | <img src="immagini/cornice.png" width="280" alt="Una foto a tutto schermo, con l'ora e la data"> | <img src="immagini/scacchi.png" width="280" alt="Una partita a scacchi contro l'iPad"> |
+| **Musica** | **Meteo** | **Agenda** |
+| <img src="immagini/musica.png" width="280" alt="Il lettore di musica con l'elenco dei brani"> | <img src="immagini/meteo.png" width="280" alt="Il meteo di oggi e dei prossimi giorni"> | <img src="immagini/agenda.png" width="280" alt="Il calendario del mese"> |
+
+I video e le foto di queste immagini sono disegni di prova.
 
 ## Installare le app
 
@@ -22,6 +26,7 @@ Senza Wi-Fi, col cavo e Linux acceso, dal PC: `python3 -I app/negozio.py install
 | Agenda | impegni, promemoria e compleanni | |
 | Calcolatrice | i conti di tutti i giorni | |
 | Contatti | la rubrica; legge i file `.vcf` | |
+| Cornice | le tue foto a tutto schermo, una dopo l'altra; col cavo lo schermo resta sempre acceso | |
 | Disegno | un foglio bianco e dieci colori | |
 | Foto | guarda le immagini e sceglie lo sfondo | |
 | Giochi | Memoria, Quindici, Campo minato, Quattro in fila, Scacchi, Sudoku, Solitario, 2048 | |
@@ -30,21 +35,29 @@ Senza Wi-Fi, col cavo e Linux acceso, dal PC: `python3 -I app/negozio.py install
 | Meteo | il tempo di oggi e dei prossimi giorni | Wi-Fi |
 | Monitor | processore, memoria e programmi in funzione | |
 | Musica | brani MP3, radio e podcast | brani dal PC, o Wi-Fi |
+| Navigatore | Google Chrome, che gira sul PC e si usa dall'iPad: i siti di oggi, coi video e l'audio; se vuoi, il tuo account Google | il cavo e un PC con Linux: vedi [`navigatore/`](navigatore/) |
 | Notizie | i titoli dei giornali e gli articoli, puliti | Wi-Fi |
 | Pannello | sulla scrivania: lo stato del PC, i suoi comandi, le sessioni e i permessi di Claude Code | il cavo e un PC con Linux: vedi [`pannello/`](pannello/) |
 | Posta | le email (IMAP e SMTP); non Outlook e Hotmail | Wi-Fi |
 | Terminale | la riga di comando di Linux | |
 | Video | i video copiati e convertiti dal PC | il PC, una volta |
 | Wiki | Wikipedia, dizionario e traduttore, in italiano | Wi-Fi |
-| YouTube | cerca e guarda i video | il PC sempre collegato, con `servizi.sh` |
+| YouTube | cerca e guarda i video, anche solo audio e a schermo spento; iscrizioni, cronologia e video salvati restano sull'iPad, senza account | Wi-Fi |
 
-**Che cosa è stato provato.** Tutte sono provate sul PC con prove automatiche, e su un iPad 1 da 64 GB con tocchi simulati. Posta **non** è mai
-stata provata con una casella vera, solo con un server di prova. Per il Pannello vedi la [sua pagina](pannello/README.md#che-cosa-è-stato-provato).
+**Che cosa è stato provato.** Tutte sono provate sul PC con prove automatiche, e su un iPad 1 da 64 GB con tocchi simulati. **Mai provati**: Posta con una
+casella vera (solo con un server di prova), l'accesso a un account Google, e l'audio di YouTube e del Navigatore ascoltato da una persona. Per le due app che
+usano il PC: [Pannello](pannello/README.md#che-cosa-è-stato-provato), [Navigatore](navigatore/README.md#che-cosa-è-stato-provato).
 
 ## Sicurezza
 
-Il catalogo è firmato (Ed25519). L'iPad ha la chiave pubblica e accetta solo un catalogo firmato, mai uno più vecchio di quello che conosce, e solo
-pacchetti con l'impronta scritta lì dentro. Un'app gira con tutti i permessi del sistema: se ne modifichi una, leggi quello che installi.
+- **Che cosa si installa.** Il catalogo è firmato (Ed25519). L'iPad ha la chiave pubblica e accetta solo un catalogo firmato, mai uno più vecchio di quello
+  che conosce, e solo pacchetti con l'impronta scritta lì dentro.
+- **File e pagine che arrivano da fuori.** I programmi che li aprono (messaggi, foto, video, libri, musica, mappe) girano in una gabbia, con un utente loro
+  e le sole chiamate al kernel che servono. Chi va su Internet vede solo la sua cartella; chi legge i tuoi file non può scrivere né usare la rete. Serve il
+  sistema 1.2: con l'1.0 e l'1.1 le app funzionano lo stesso, ma senza gabbia.
+- **L'app vera e propria**, quella che disegna e riceve i tocchi, gira invece con tutti i permessi del sistema: se ne modifichi una, leggi quello che installi.
+- **I tuoi dati** restano sull'iPad. Le app parlano solo con i servizi che usano, elencati in [LICENZE.md](LICENZE.md#servizi-su-internet). La password della
+  posta è nella memoria dell'iPad senza cifratura.
 
 ## Scrivere un'app
 
@@ -101,8 +114,10 @@ Servono i sorgenti del sistema: metti le due cartelle una accanto all'altra e pr
 [README dei sorgenti](https://github.com/baleight/PadEightOS/blob/main/sorgenti/README.md).
 
 ```sh
-sh foto/build.sh && sh musica/build.sh && sh video/build.sh       # i programmi a parte
-bash pdf/mupdf.sh && sh pdf/build.sh                              # e quello per i PDF
+sh foto/build.sh && sh musica/build.sh && sh video/build.sh && sh cornice/build.sh      # i programmi a parte
+bash pdf/mupdf.sh && sh pdf/build.sh                              # quello per i PDF, con MuPDF
+bash youtube/ffmpeg.sh && sh youtube/build.sh                     # quello per YouTube, con FFmpeg
+sh navigatore/build.sh                                            # e quello per il Navigatore
 bash app/compila.sh /tmp/app                                      # tutte le app, o solo quelle indicate dopo la cartella
 python3 -I app/negozio.py pubblica /tmp/app/app /tmp/app/icone .  # pacchetti, icone e catalogo firmato
 ```
@@ -120,3 +135,6 @@ Il codice è sotto GPL-2.0 o successiva, il programma per i PDF sotto AGPL-3.0: 
 
 This is the app store of [Linux per iPad 1](https://github.com/baleight/PadEightOS), a Linux system for the first-generation iPad. The iPad downloads the apps from
 this repository: open **AppStorEight** on it and tap **Installa**. The catalogue is signed, and the iPad refuses anything else. The apps are in Italian.
+
+Highlights: a **YouTube** client that needs no PC and no account, a **photo frame**, and **Navigatore**, which shows the desktop Google Chrome of a Linux PC
+on the iPad over the USB cable, with touch, keyboard and sound.

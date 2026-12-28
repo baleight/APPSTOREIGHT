@@ -7,6 +7,7 @@
  * l'immagine ritagliata a W x H e scurita quanto basta per leggerci sopra (lo sfondo di ipadui), senza memoria condivisa.
  * Eventi sul descrittore 3: D area x y w h (area 0 griglia, 1 immagine) | E area (non si apre) | W w h (misura cambiata)
  * F area x y w h (dove sta l'immagine disegnata) | H n w h (misura di quella grande; 0 0 = non riuscita).
+ * Le foto fatte col telefono o la fotocamera girati si raddrizzano da sole (EXIF).
  * Disegna nel file NSIPAD_SHM, due aree di AREA pixel XRGB, righe lunghe quanto la pagina; 0 = niente (il nero diventa 0x010101... con l'ultimo byte a 255). */
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,20 +27,68 @@ static int W = 1024, H = 676;
 static uint32_t *px; static struct { struct jpeg_error_mgr m; jmp_buf j; } er;
 static void jerr(j_common_ptr c) { (void)c; longjmp(er.j, 1); }
 static void jmsg(j_common_ptr c) { (void)c; }
+/* EXIF: da che parte sta il sopra (1-8, come nella norma; 1 = gia' diritta) e, se data non e' 0, quando e' stata fatta: "2019:08:12", o vuota */
+static uint32_t ex_n(const uint8_t *b, int n, int le) { uint32_t v = 0; int i; for (i = 0; i < n; i++) v = v << 8 | b[le ? n - 1 - i : i]; return v; }
+static int esif(struct jpeg_decompress_struct *c, char *data)
+{
+    jpeg_saved_marker_ptr m; int verso = 1;
+    if (data) data[0] = 0;
+    for (m = c->marker_list; m; m = m->next) {
+        const uint8_t *t = m->data + 6; uint32_t n = m->data_length, ifd, k, i, giro; int le;
+        if (m->marker != JPEG_APP0 + 1 || n < 20 || memcmp(m->data, "Exif\0", 6)) continue;
+        n -= 6; le = t[0] == 'I'; ifd = ex_n(t + 4, 4, le);
+        for (giro = 0; giro < 2 && ifd && ifd <= n - 2; giro++) {      /* prima l'indice principale, poi quello dello scatto */
+            uint32_t poi = 0; k = ex_n(t + ifd, 2, le);
+            for (i = 0; i < k && ifd + 2 + i * 12 + 12 <= n; i++) {
+                const uint8_t *q = t + ifd + 2 + i * 12; uint32_t tag = ex_n(q, 2, le), v = ex_n(q + 8, 4, le);
+                if (tag == 0x112) { int o = ex_n(q + 8, 2, le); if (o >= 1 && o <= 8) verso = o; }
+                if (tag == 0x8769) poi = v;
+                if (data && (tag == 0x9003 || (tag == 0x132 && !data[0])) && v < n && n - v >= 10 && t[v] >= '1' && t[v] <= '2') { memcpy(data, t + v, 10); data[10] = 0; }
+            }
+            ifd = poi;
+        }
+        break;
+    }
+    return verso;
+}
+/* una riga appena letta (la y di h, lunga w) al suo posto in d, nel verso giusto */
+static void riga_verso(uint32_t *d, const uint32_t *r, int y, int w, int h, int verso)
+{
+    int x; long p = verso < 5 ? 1 : h, da;      /* di quanto ci si sposta a ogni pixel */
+    switch (verso) {
+    case 2: da = (long)y * w + w - 1; p = -p; break;
+    case 3: da = (long)(h - 1 - y) * w + w - 1; p = -p; break;
+    case 4: da = (long)(h - 1 - y) * w; break;
+    case 5: da = y; break;
+    case 6: da = h - 1 - y; break;
+    case 7: da = (long)(w - 1) * h + h - 1 - y; p = -p; break;
+    case 8: da = (long)(w - 1) * h + y; p = -p; break;
+    default: memcpy(d + (long)y * w, r, (size_t)w * 4); return;
+    }
+    for (d += da, x = 0; x < w; x++, d += p) *d = r[x];
+}
+static void leggi_righe(struct jpeg_decompress_struct *c, uint32_t *d, uint32_t *r, int verso)
+{
+    int w = c->output_width, h = c->output_height;
+    while (c->output_scanline < c->output_height) { int y = c->output_scanline; JSAMPROW q = (JSAMPROW)r; jpeg_read_scanlines(c, &q, 1); riga_verso(d, r, y, w, h, verso); }
+}
+static int troppo(struct jpeg_decompress_struct *c) { return jpeg_has_multiple_scans(c) && (uint64_t)c->image_width * c->image_height > 24000000; }      /* a piu' passate: va tenuta tutta in memoria */
 static uint32_t *load_jpeg(FILE *f, int bw, int bh, int *w, int *h, int cover)     /* cover: deve coprire il riquadro */
 {
-    struct jpeg_decompress_struct c; uint32_t *volatile p = 0; int s;
+    struct jpeg_decompress_struct c; uint32_t *volatile p = 0, *volatile r = 0; int s, v;
     c.err = jpeg_std_error(&er.m); er.m.error_exit = jerr; er.m.output_message = jmsg;
-    if (setjmp(er.j)) { jpeg_destroy_decompress(&c); free(p); return 0; }
-    jpeg_create_decompress(&c); jpeg_stdio_src(&c, f); jpeg_read_header(&c, TRUE);
+    if (setjmp(er.j)) { jpeg_destroy_decompress(&c); free(p); free(r); return 0; }
+    jpeg_create_decompress(&c); jpeg_save_markers(&c, JPEG_APP0 + 1, 65535); jpeg_stdio_src(&c, f); jpeg_read_header(&c, TRUE);
+    v = esif(&c, 0); if (v > 4) { s = bw; bw = bh; bh = s; }
+    if (troppo(&c)) longjmp(er.j, 1);
     for (s = 1; s < 8; s++) if (cover ? (int)c.image_width * s / 8 >= bw && (int)c.image_height * s / 8 >= bh
                                        : (int)c.image_width * s / 8 >= bw || (int)c.image_height * s / 8 >= bh) break;     /* basta il lato che limita */
     if (!cover && s < 8 && ((int)c.image_width * s / 8 < bw && (int)c.image_height * s / 8 < bh)) s = 8;
     c.scale_num = s; c.scale_denom = 8; c.out_color_space = JCS_EXT_BGRX; c.dct_method = JDCT_IFAST; jpeg_calc_output_dimensions(&c);
-    if ((uint64_t)c.output_width * c.output_height > MAXPX || !(p = malloc((size_t)c.output_width * c.output_height * 4))) longjmp(er.j, 1);
-    jpeg_start_decompress(&c); *w = c.output_width; *h = c.output_height;
-    while (c.output_scanline < c.output_height) { JSAMPROW r = (JSAMPROW)(p + (size_t)c.output_scanline * *w); jpeg_read_scanlines(&c, &r, 1); }
-    jpeg_finish_decompress(&c); jpeg_destroy_decompress(&c);
+    if ((uint64_t)c.output_width * c.output_height > MAXPX || !(p = malloc((size_t)c.output_width * c.output_height * 4)) || !(r = malloc((size_t)c.output_width * 4))) longjmp(er.j, 1);
+    jpeg_start_decompress(&c); *w = v > 4 ? c.output_height : c.output_width; *h = v > 4 ? c.output_width : c.output_height;
+    leggi_righe(&c, p, r, v);
+    jpeg_finish_decompress(&c); jpeg_destroy_decompress(&c); free(r);
     return p;
 }
 static uint32_t *load_png(const char *path, int *w, int *h)
@@ -129,16 +178,17 @@ static void draw(int area, int x, int y, int w, int h, const char *path)
 }
 static void big_jpeg(FILE *f, uint32_t *z, int *w, int *h)      /* riga per riga nel file, alla scala piu' grande che ci sta */
 {
-    struct jpeg_decompress_struct c; int s;
+    struct jpeg_decompress_struct c; uint32_t *volatile r = 0; int s, v;
     c.err = jpeg_std_error(&er.m); er.m.error_exit = jerr; er.m.output_message = jmsg;
-    if (setjmp(er.j)) { jpeg_destroy_decompress(&c); *w = *h = 0; return; }
-    jpeg_create_decompress(&c); jpeg_stdio_src(&c, f); jpeg_read_header(&c, TRUE);
+    if (setjmp(er.j)) { jpeg_destroy_decompress(&c); free(r); *w = *h = 0; return; }
+    jpeg_create_decompress(&c); jpeg_save_markers(&c, JPEG_APP0 + 1, 65535); jpeg_stdio_src(&c, f); jpeg_read_header(&c, TRUE); v = esif(&c, 0);
+    if (troppo(&c)) longjmp(er.j, 1);
     for (s = 8; s > 1; s--) if (((uint64_t)c.image_width * s / 8 + 1) * ((uint64_t)c.image_height * s / 8 + 1) <= ZPX) break;
     c.scale_num = s; c.scale_denom = 8; c.out_color_space = JCS_EXT_BGRX; c.dct_method = JDCT_IFAST; jpeg_calc_output_dimensions(&c);
-    if ((uint64_t)c.output_width * c.output_height > ZPX) longjmp(er.j, 1);
-    jpeg_start_decompress(&c); *w = c.output_width; *h = c.output_height;
-    while (c.output_scanline < c.output_height) { JSAMPROW r = (JSAMPROW)(z + (size_t)c.output_scanline * *w); jpeg_read_scanlines(&c, &r, 1); }
-    jpeg_finish_decompress(&c); jpeg_destroy_decompress(&c);
+    if ((uint64_t)c.output_width * c.output_height > ZPX || !(r = malloc((size_t)c.output_width * 4))) longjmp(er.j, 1);
+    jpeg_start_decompress(&c); *w = v > 4 ? c.output_height : c.output_width; *h = v > 4 ? c.output_width : c.output_height;
+    leggi_righe(&c, z, r, v);
+    jpeg_finish_decompress(&c); jpeg_destroy_decompress(&c); free(r);
 }
 static void big(int seq, const char *path)
 {

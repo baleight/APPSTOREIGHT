@@ -1,0 +1,6 @@
+nome Navigatore
+versione 1.0
+programmi nv
+breve Chrome sull'iPad, col tuo account Google
+testo I siti di oggi come sul computer: è Google Chrome, che gira sul tuo PC e si usa dall'iPad con le dita, la tastiera e due dita per ingrandire. Schede, traduzione, PDF e video con l'audio funzionano come lì.\nSe vuoi, accedi al tuo account Google una volta sola: resta aperto in Gmail, YouTube, Drive e Calendar. Senza account funziona lo stesso.\nServono il cavo USB e un PC con Linux acceso, dove gira il programma navigatore.py: è nel repository di AppStorEight, con le istruzioni. Quando il PC non c'è resta l'app Internet.
+simbolo explore

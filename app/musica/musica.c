@@ -92,8 +92,10 @@ static void m_scan(void)
 static void m_cmd(const char *s) { if (m_in >= 0) write(m_in, s, strlen(s)); }
 static int m_start(void)
 {
-    static char *av[] = {(char *)MUSICABIN, 0}, *ev[] = {(char *)"SUONO_SOCK=" RUNDIR "/suono.sock", (char *)"RADIOBIN=" NSDIR "/nsfb", 0}; static char l[640]; int i;
-    if (!m_pid) {
+    static char *av[] = {(char *)MUSICABIN, 0}, *ev[] = {(char *)"SUONO_SOCK=" RUNDIR "/suono.sock", (char *)"RADIOBIN=" NSDIR "/nsfb", 0, 0}; static char l[640]; static int rete; int i;
+    if (m_pid && rete != !!m_src) { kill(m_pid, SIGTERM); m_pid = 0; if (m_in >= 0) close(m_in); if (m_ev >= 0) close(m_ev); m_in = m_ev = -1; }
+    if (!m_pid) {                               // chi suona le radio ha la rete ma non vede i documenti; chi suona i brani li legge, ma non ha la rete
+        rete = !!m_src; ev[2] = (char *)(rete ? "GABBIA=radio" : "GABBIA=ascolto");
         if (!exists(MUSICABIN) || !(m_pid = spawn(av, ev, RUNDIR "/musica.log", &m_in, &m_ev))) { m_pid = 0; say("Il lettore di musica non c'è"); return 0; }
         my_syscall3(__NR_fcntl, m_in, F_SETFL, 0);      // l'elenco deve arrivare intero
         m_sent = 0;

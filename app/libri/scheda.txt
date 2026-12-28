@@ -1,6 +1,7 @@
 nome Libri
-versione 1.0
+versione 1.1
 programmi foto pdf
 breve Leggi libri, EPUB e PDF
 testo Apre testi, EPUB e PDF, ricorda dove eri arrivato e ha l'indice, la ricerca, tre grandezze per i caratteri e tre colori per la pagina.\nNella Biblioteca trovi i libri gratuiti di Project Gutenberg, anche in italiano. Se c'è l'app Wiki, tenendo il dito su una parola la cerchi nel dizionario.
+novita Più sicura: libri e PDF si aprono in un programma senza permessi e senza rete (dal sistema 1.2).
 simbolo book_2

@@ -1,5 +1,6 @@
 // foto.h - il programma che apre le immagini (../../foto/foto.c): un processo a parte, vivo solo nelle schermate che lo usano. Disegna in
 // RUNDIR/foto.fb: prima meta' la griglia, seconda meta' l'immagine intera. Chi la include sceglie FOTOBIN e scrive ph_got().
+#include "comune/gabbia.h"
 static int ph_pid, ph_in = -1, ph_ev = -1, ph_pw; static unsigned *ph_px;      // ph_pw: per che larghezza e' il disegno
 static void ph_got(int c, const int *v);        // una risposta del programma: la lettera e i suoi numeri
 static void ph_cmd(const char *s) { if (ph_in >= 0) write(ph_in, s, strlen(s)); }
@@ -11,9 +12,9 @@ static void ph_close(void)
 }
 static int ph_start(void)
 {
-    static char *av[] = {(char *)FOTOBIN, 0}, *ev[] = {(char *)"NSIPAD_SHM=" RUNDIR "/foto.fb", 0}; int fd; long p;
+    static char *av[] = {(char *)FOTOBIN, 0}, *ev[] = {(char *)"NSIPAD_SHM=" RUNDIR "/foto.fb", (char *)"GABBIA=lettura", 0}; int fd; long p;
     ph_close();
-    if ((fd = open(RUNDIR "/foto.fb", O_RDWR | O_CREAT | O_CLOEXEC, 0600)) >= 0) {
+    if ((fd = gb_apri(RUNDIR "/foto.fb", GB_LETT)) >= 0) {
         if (!my_syscall2(__NR_ftruncate, fd, PG_AREA * 8)) { p = my_syscall6(__NR_mmap2, 0, PG_AREA * 8, PROT_READ, MAP_SHARED, fd, 0); if ((unsigned long)p < (unsigned long)-4095) ph_px = (unsigned *)p; }
         close(fd);
     }

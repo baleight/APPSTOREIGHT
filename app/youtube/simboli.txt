@@ -1,0 +1,2 @@
+# I simboli dell'app YouTube (Material Symbols Rounded); quelli col + sono pieni. Si rifa' con desktop/genera.sh youtube, nei sorgenti del sistema.
+history schedule playlist_play person_add bookmark_add bookmark_added headphones play_arrow+ pause+ thumb_up subscriptions notifications_active live_tv expand_more close check

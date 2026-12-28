@@ -4,6 +4,7 @@
 // lettore del sistema (leggi.h). La Biblioteca (S_LIB) cerca i libri gratuiti di Project Gutenberg e li mette in DOCDIR/Libri.
 #include "ipadui.h"
 #include "icona.h"
+#include "comune/gabbia.h"
 #define PDFBIN PROG("libri", "pdf")
 #define FOTOBIN PROG("libri", "foto")
 #define SR_APP "libri"
@@ -17,6 +18,7 @@
 #else
 #define LI_GUIDE "/etc/Guida.txt"
 #endif
+#define LI_DIR RUNDIR "/lettura"                // qui scrivono i programmi che aprono i libri: altrove non possono
 #define BL_Y (TOPH + 56)                        // elenco dei libri
 #define BL_H (NAVY - BL_Y - 10)
 #define BL_ROW 72
@@ -103,10 +105,11 @@ static void li_close(void)
 }
 static int li_prog(void)
 {
-    static char *av[] = {0, 0}, *ev[] = {(char *)"NSIPAD_SHM=" RUNDIR "/libro.fb", 0}; int fd; long p;
+    static char *av[] = {0, 0}, *ev[] = {(char *)"NSIPAD_SHM=" RUNDIR "/libro.fb", (char *)"GABBIA=lettura", 0}; int fd; long p;
     if (li_pid) return 1;
+    gb_cart(LI_DIR, GB_LETT, 0);
     av[0] = (char *)(li_pdf == 2 ? PDFBIN : FOTOBIN);
-    if (!li_px && (fd = open(RUNDIR "/libro.fb", O_RDWR | O_CREAT | O_CLOEXEC, 0600)) >= 0) {
+    if (!li_px && (fd = gb_apri(RUNDIR "/libro.fb", GB_LETT)) >= 0) {
         if (!my_syscall2(__NR_ftruncate, fd, PG_AREA * 8)) { p = my_syscall6(__NR_mmap2, 0, PG_AREA * 8, PROT_READ, MAP_SHARED, fd, 0); if ((unsigned long)p < (unsigned long)-4095) li_px = (unsigned *)p; }
         close(fd);
     }
@@ -168,8 +171,8 @@ static int li_zoom(int x)                       // la pagina sotto le dita
 
 
 // ---------------------------------------------------------- i file PDF. Li disegna PDFBIN, che parla come FOTOBIN; qui l'apertura, l'indice, il testo da leggere come un libro ("Testo") e i collegamenti
-#define PF_IDX RUNDIR "/libro.idx"
-#define PF_TXT RUNDIR "/libro.txt"
+#define PF_IDX LI_DIR "/libro.idx"
+#define PF_TXT LI_DIR "/libro.txt"
 static int pf_wait, pf_perc, pf_dir, pf_da = -1, pf_a; static char pf_for[200];         // pf_for: il PDF di cui PF_TXT e' il testo; pf_dir: dove si girava, se sotto il dito non c'e' un collegamento; pf_da, pf_a: le pagine da cui e a cui ha portato l'ultimo collegamento
 static void pf_cmd(const char *s) { if (li_prog()) write(li_in, s, strlen(s)); }
 static void pf_open(const char *path, int page)      // page: -1 dove si era arrivati
@@ -251,15 +254,15 @@ static int pf_event(char *s, int v)
 
 // ---------------------------------------------------------- EPUB
 // motore.c ne fa un testo come quelli che prepara archivio.py; poi e' un libro come gli altri. Circa un secondo.
-#define EB_OUT RUNDIR "/libro.epub.txt"
+#define EB_OUT LI_DIR "/libro.epub.txt"
 static int eb_pid, eb_scr; static char eb_path[200];
 static void eb_open(const char *path)
 {
-    static char a[200]; static char *av[] = {(char *)NSDIR "/nsfb", (char *)"--app", (char *)"libri", (char *)"-", (char *)"epub", a, (char *)EB_OUT, 0};
+    static char a[200]; static char *av[] = {(char *)NSDIR "/nsfb", (char *)"--app", (char *)"libri", (char *)"-", (char *)"epub", a, (char *)EB_OUT, 0}, *ev[] = {(char *)"PATH=/bin", (char *)"GABBIA=lettura", 0}; int i, o;
     if (strlen(path) >= sizeof eb_path) { say("Non si può aprire"); return; }
     if (eb_pid) { KILL(eb_pid, SIGTERM); eb_pid = 0; }
-    strcpy(a, path); unlink(EB_OUT);
-    if (!exists(av[0]) || !(eb_pid = run_bg(av, 0))) { eb_pid = 0; say("Il lettore di EPUB non è disponibile"); return; }
+    strcpy(a, path); gb_cart(LI_DIR, GB_LETT, 0); unlink(EB_OUT);
+    if (exists(av[0]) && (eb_pid = spawn(av, ev, RUNDIR "/epub.log", &i, &o))) { close(i); close(o); } else { eb_pid = 0; say("Il lettore di EPUB non è disponibile"); return; }
     strcpy(eb_path, a); eb_scr = scr; say("Preparo il libro...");
 }
 static void eb_name(void)                       // quelli scaricati hanno nomi illeggibili: prendono titolo e autore da dentro

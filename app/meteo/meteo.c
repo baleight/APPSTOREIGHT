@@ -28,13 +28,8 @@ static void wx_load(void)                       // la risposta del programma che
 }
 static void wx_fetch(void)
 {
-    static char px[64]; static char *av[7];
     if (wx_pid || !wx_city[0]) return;
-    if (!exists(NSDIR "/nsfb")) { strlcpy(wx_err, "Il meteo ha bisogno del browser, che non c'è", sizeof wx_err); return; }
-    strlcpy(px, wifi_on() ? "-" : "http://" PROXY_IP ":3128", sizeof px);
-    av[0] = (char *)NSDIR "/nsfb"; av[1] = (char *)"--app"; av[2] = (char *)"meteo"; av[3] = px; av[4] = (char *)WX_OUT; av[5] = wx_city; av[6] = 0;
-    unlink(WX_OUT); wx_err[0] = 0; wx_pid = run_bg(av, 0);
-    if (!wx_pid) strlcpy(wx_err, "Il meteo non parte", sizeof wx_err);
+    wx_err[0] = 0; if (!(wx_pid = nw_start("meteo", "citta", wx_city, WX_OUT))) strlcpy(wx_err, nw_err, sizeof wx_err);
 }
 static void wx_reaped(int pid)
 {

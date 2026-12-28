@@ -5,8 +5,9 @@
 #include "icona.h"
 #include "comune/parole.h"
 #include "comune/iniziali.h"
+#include "comune/gabbia.h"
 #define PO_DIR RUNDIR "/posta"
-#define PO_AT PO_DIR "/allegati"                // quelli aperti o da inoltrare, col loro nome
+#define PO_AT RUNDIR "/allegati"                // quelli aperti o da inoltrare, col loro nome: fuori dalla cartella del servizio, che cosi' non li tocca piu'
 #define PO_CONF RUNDIR "/posta.conf"            // c'e' la password: non sta nei Documenti, che si possono condividere (lo salva /bin/memo)
 #define PO_PROVA RUNDIR "/posta.prova"
 #define CP_TXT DOCDIR "/.bozza.txt"
@@ -46,10 +47,10 @@ static void po_down(void) { if (po_in >= 0) close(po_in); if (po_ev >= 0) close(
 static void po_stop(void) { if (po_pid) kill(po_pid, SIGTERM); po_pid = 0; po_down(); }
 static int po_start(const char *conf)
 {
-    static char px[64], cf[120]; static char *av[] = {(char *)NSDIR "/nsfb", (char *)"--app", (char *)"posta", px, (char *)PO_DIR, cf, 0}, *ev[] = {(char *)"PATH=/bin", (char *)"HOME=" RUNDIR, 0};
+    static char px[64]; static char *av[] = {(char *)NSDIR "/nsfb", (char *)"--app", (char *)"posta", px, (char *)PO_DIR, (char *)PO_DIR "/conf", 0}, *ev[] = {(char *)"PATH=/bin", (char *)"HOME=" RUNDIR, (char *)"GABBIA=posta", 0};
     po_used = t_ms; if (po_pid) return 1;
     if (!exists(av[0])) { say("La posta ha bisogno del browser, che non c'è"); return 0; }
-    po_wifi = wifi_on(); strlcpy(px, po_wifi ? "-" : "http://" PROXY_IP ":3128", sizeof px); strlcpy(cf, conf, sizeof cf);
+    po_wifi = wifi_on(); strlcpy(px, po_wifi ? "-" : "http://" PROXY_IP ":3128", sizeof px); gb_cart(PO_DIR, GB_POSTA, 1); gb_copia(conf, PO_DIR "/conf", GB_POSTA);       // gira senza permessi: vede solo la sua cartella
     if (!(po_pid = spawn(av, ev, RUNDIR "/posta.log", &po_in, &po_ev))) say("La posta non parte");
     return po_pid != 0;
 }
@@ -349,18 +350,21 @@ static void at_got(const char *n)
     if (k == 12) dir_clean(PO_AT);              // il primo di questo messaggio: via quelli di prima
     strlcpy(at_f[i], n, sizeof at_f[0]); snprintf(b, sizeof b, PO_AT "/%s", n);
     if (exists(b)) { snprintf(at_f[i], sizeof at_f[0], "%d-%s", i + 1, n); snprintf(b, sizeof b, PO_AT "/%s", at_f[i]); }         // due con lo stesso nome
-    if (my_syscall2(__NR_rename, a, b) < 0) { at_f[i][0] = 0; say("Memoria insufficiente"); return; }
+    if (gb_prendi(a, b)) { at_f[i][0] = 0; say("Memoria insufficiente"); return; }
     if (at_do == 3) at_get(i, 3); else if (scr == S_READ && MS_ON && !dlg_on) at_get(i, at_do); else if (at_do == 2) at_save(b);
 }
 
 // ---------------------------------------------------------- scrittura: la bozza
 static int cp_top(void) { return TOPH + 8 + (cp_cco ? 3 : 2) * 50 + (cp_na ? 50 : 0); }     // dove comincia il testo
+static int cp_via;                              // cp_head: per il servizio, che degli allegati ha una copia nella sua cartella, e a parte il nome
 static int cp_head(char *o, int max)            // le righe che vuole il servizio: servono anche per ritrovare la bozza
 {
-    int i, n = snprintf(o, max, "A %s\nC %s\nO %s\n", cp_to, cp_cc, cp_subj);
+    char *v[5] = {cp_to, cp_cc, cp_subj, cp_mid, cp_refs}, *p; int i, n;
+    for (i = 0; i < 5; i++) for (p = v[i]; *p; p++) if ((unsigned char)*p < 32) *p = ' ';       // un a capo nascosto in un contatto o in una mail sarebbe un'altra riga, anche un allegato
+    n = snprintf(o, max, "A %s\nC %s\nO %s\n", cp_to, cp_cc, cp_subj);
     if (cp_mid[0]) n += snprintf(o + n, max - n, "M %s\nF %s\n", cp_mid, cp_refs);
     if (cp_ruid) n += snprintf(o + n, max - n, "U %d %lu\n", cp_rk, cp_ruid);
-    for (i = 0; i < cp_na; i++) n += snprintf(o + n, max - n, "L %s\n", cp_att[i]);
+    for (i = 0; i < cp_na; i++) if (cp_via) n += snprintf(o + n, max - n, "L " PO_DIR "/via%d\t%s\n", i, base(cp_att[i])); else n += snprintf(o + n, max - n, "L %s\n", cp_att[i]);
     return n;
 }
 static void cp_save(void) { int n = cp_head(io, sizeof io); n += snprintf(io + n, 16, "K %d\n", cp_cur); cp_dirty = 0; if (put_file(CP_DAT, io, n)) say("Salvataggio non riuscito"); cp_has = 1; }
@@ -483,14 +487,16 @@ static int cp_check(int i)                      // gli indirizzi del campo i van
 }
 static void cp_send(void)
 {
-    int n, i;
+    int n, i, fd; char v[64];
     if (!cp_check(0) || !cp_check(1)) return;
     if (!cp_to[0] && !cp_cc[0]) { say("Scrivi a chi mandarlo"); fm_focus(0, -1); return; }
     if (at_fw || (at_i >= 0 && at_do == 3)) { say("Un momento: gli allegati stanno ancora arrivando"); return; }
     if (!cp_subj[0] && !cp_nosub) { ask(B_CPSEND, "Senza oggetto?", "Il messaggio non ha l'oggetto.", "Spedisci", 0); return; }
-    n_save(); cp_save(); mkdir(PO_DIR, 0700);
-    n = cp_head(io, sizeof io); n += snprintf(io + n, 4, "T\n"); for (i = 0; i < nl && n < (int)sizeof io - 8; i++) n += u8put(io + n, nt[i]);
-    if (put_file(PO_DIR "/invia", io, n)) { say("Memoria insufficiente"); return; }
+    n_save(); cp_save(); gb_cart(PO_DIR, GB_POSTA, 1);
+    for (i = 0; i < CP_ATT; i++) { snprintf(v, sizeof v, PO_DIR "/via%d", i); unlink(v); if (i < cp_na && gb_copia(cp_att[i], v, GB_POSTA)) { say(exists(cp_att[i]) ? "Memoria insufficiente" : "Un allegato non c'è più"); return; } }
+    cp_via = 1; n = cp_head(io, sizeof io); cp_via = 0; n += snprintf(io + n, 4, "T\n"); for (i = 0; i < nl && n < (int)sizeof io - 8; i++) n += u8put(io + n, nt[i]);
+    if ((fd = gb_apri(PO_DIR "/invia", GB_POSTA)) >= 0) { i = write(fd, io, n) == n; close(fd); }
+    if (fd < 0 || !i) { say("Memoria insufficiente"); return; }
     po_cmd("I\n"); if (!po_pid) return;
     cp_busy = 1; po_prog = 0; cp_exit(); say("Spedisco...");
 }

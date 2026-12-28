@@ -78,8 +78,8 @@ static int meteo_main(const char *proxy, const char *out, const char *city)
 
 int motore(int argc, char **argv)
 {
-	if (argc != 3)
+	if (argc != 4) /* proxy, "citta", nome, uscita */
 		return 2;
 	ipad_wait_net();
-	return meteo_main(argv[0], argv[1], argv[2]);
+	return meteo_main(argv[0], argv[3], argv[2]);
 }

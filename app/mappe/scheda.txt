@@ -1,5 +1,6 @@
 nome Mappe
-versione 1.0
+versione 1.1
 breve Le carte stradali di tutto il mondo
 testo Le carte di OpenStreetMap: si spostano con un dito, si ingrandiscono con due, e si cercano città, vie e luoghi. Serve Internet.
+novita Più sicura: le carte si scaricano con un programma senza permessi (dal sistema 1.2).
 simbolo map

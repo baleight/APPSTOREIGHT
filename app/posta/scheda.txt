@@ -1,5 +1,6 @@
 nome Posta
-versione 1.0
+versione 1.1
 breve Leggi e scrivi le email
 testo Per le caselle che si aprono con una password, con collegamento cifrato (IMAP e SMTP). Le caselle Outlook, Hotmail e Live non vanno, perché Microsoft non accetta più le password. Con Gmail e iCloud serve una password per le app.\nLegge gli allegati, e ogni quarto d'ora guarda se c'è posta nuova, senza suoni.
+novita Più sicura: i messaggi si aprono in un programma senza permessi, che non vede il resto dell'iPad (dal sistema 1.2). Corretto un errore con gli a capo nascosti negli indirizzi.
 simbolo mail

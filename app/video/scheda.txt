@@ -1,6 +1,7 @@
 nome Video
-versione 1.0
+versione 1.1
 programmi foto video
 breve I tuoi video, copiati dal PC
 testo Mostra i video copiati dal PC con archivio.py, che li converte nel formato adatto a questo iPad. Schermo piccolo o intero, pausa, salti avanti e indietro.
+novita Più sicura: i video si aprono in un programma senza permessi e senza rete (dal sistema 1.2).
 simbolo movie
