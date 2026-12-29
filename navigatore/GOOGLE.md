@@ -1,13 +1,12 @@
-# L'account Google in Posta, Agenda e Contatti
+# L'account Google in Agenda e Contatti
 
 È facoltativo: senza, le app funzionano come sempre. Serve il sistema **1.3** o più nuovo. Il PC serve solo per collegare l'account: dopo, l'iPad fa tutto
 da solo col Wi-Fi.
 
 | App | Che cosa ci trovi | Permesso chiesto a Google |
 |---|---|---|
-| Posta | Gmail, senza una password a parte | leggere, spedire e cancellare la posta (`https://mail.google.com/`) |
 | Agenda | gli impegni di Google Calendar, accanto ai tuoi | solo leggere (`calendar.readonly`) |
-| Contatti | i contatti di Google, anche in Posta e fra i compleanni di Agenda | solo leggere (`contacts.readonly`) |
+| Contatti | i contatti di Google, anche fra i compleanni di Agenda | solo leggere (`contacts.readonly`) |
 | YouTube | le tue iscrizioni; spento in partenza, [qui sotto c'è il perché](#youtube-leggi-prima) | solo leggere (`youtube.readonly`) |
 
 Si sceglie app per app, e si cambia idea quando si vuole.
@@ -23,7 +22,7 @@ e si fa una volta sola.
    premi **Continua**.
 3. Nella finestra che si apre premi **Scarica JSON**. Fallo subito: dopo averla chiusa il segreto non si vede più.
 4. Quell'indirizzo chiede a Google di attivare anche i servizi. Controlla quelli che ti servono, con il progetto appena creato scelto in alto (di solito si
-   chiama `personal-mode-app`): [Gmail](https://console.cloud.google.com/apis/library/gmail.googleapis.com),
+   chiama `personal-mode-app`):
    [Google Calendar](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com),
    [People, cioè i contatti](https://console.cloud.google.com/apis/library/people.googleapis.com). Se in una pagina c'è **Abilita**, premilo.
 5. Dai il file al Navigatore, poi cancellalo:
@@ -40,7 +39,7 @@ cambiare. Attivare un servizio nel tuo progetto non dà accesso a niente: quello
 1. Attacca il cavo, con `navigatore.py` acceso sul PC.
 2. Sull'iPad: **AppStorEight**, **Account**, **Nelle app dell'iPad**. Scegli le app e tocca **Collega**.
 3. Si apre la pagina di Google nel Navigatore: entra e conferma. Lascia spuntate tutte le voci che ti servono.
-4. La pagina torna da sola. Agenda e Contatti si riempiono in pochi secondi; in **Posta** tocca **Usa questo**.
+4. La pagina torna da sola. Agenda e Contatti si riempiono in pochi secondi.
 
 Agenda si aggiorna ogni mezz'ora, Contatti ogni sei ore. Impegni e contatti di Google sull'iPad si leggono soltanto: si cambiano dal telefono. Gli impegni di
 Google non suonano.
@@ -63,7 +62,7 @@ python3 foto/invia.py iscrizioni.csv
 
 ## Smettere
 
-- **Un'app sola**: AppStorEight, Account, Nelle app dell'iPad, e spegni il suo interruttore. I dati scaricati spariscono subito, anche i messaggi della Posta.
+- **Un'app sola**: AppStorEight, Account, Nelle app dell'iPad, e spegni il suo interruttore. I dati scaricati spariscono subito.
 - **Tutto**: nella stessa pagina, **Scollega**. L'iPad cancella permesso e dati, e lo dice a Google. Se in quel momento non c'è Internet te lo segnala: il
   permesso si toglie da <https://myaccount.google.com/connections>.
 - **Sul PC**: `navigatore.py google togli` dimentica il client. Il progetto si elimina da Google Cloud.
@@ -75,13 +74,13 @@ python3 foto/invia.py iscrizioni.csv
 - **Il permesso sta solo sull'iPad**, in un file che leggono soltanto i programmi di sistema. Non è cifrato: chi ha l'iPad in mano, un PC e il cavo può
   leggerlo. Metti un codice allo schermo, in Sistema, e spegni **Accesso dal PC**, in Rete.
 - **Sul PC** restano il nome e il segreto del client, in `~/.config/navigatore/google.json`, leggibili dal tuo utente. Da soli non aprono niente.
-- **Le app** non vedono il permesso. La Posta riceve un gettone che vale un'ora, solo per la posta. Il programma che parla con Google gira in una gabbia sua, che
+- **Le app** non vedono il permesso. Il programma che parla con Google gira in una gabbia sua, che
   non vede i tuoi documenti.
 - **Nessun altro** riceve i tuoi dati: l'iPad parla direttamente con Google.
 
 ## Senza un progetto
 
-- **Gmail**: Posta funziona anche con una [password per le app](https://myaccount.google.com/apppasswords); serve la verifica in due passaggi.
+- **Gmail**: l'app Posta non usa questo permesso. Vuole una [password per le app](https://myaccount.google.com/apppasswords); serve la verifica in due passaggi.
 - **Contatti**: da <https://contacts.google.com> esporta un file vCard (`.vcf`) e aprilo sull'iPad da File.
 - **Agenda**: un file `.ics` esportato da Google Calendar si apre da File, e gli impegni diventano tuoi: da lì in poi non si aggiornano.
 
@@ -94,7 +93,6 @@ python3 foto/invia.py iscrizioni.csv
 | «Nel tuo progetto Google questa API è spenta» | manca il passo 4 per quell'app; dopo averlo attivato aspetta qualche minuto |
 | «Google non accetta più il permesso» | l'hai tolto, hai cambiato password, o l'account è protetto dal programma di protezione avanzata: tocca **Collega di nuovo** |
 | Un account di scuola o di lavoro non si collega | decide chi lo amministra |
-| La pagina di Google rifiuta la posta («app bloccata» o `invalid_scope`) | spegni Posta e collega il resto; per Gmail usa una password per le app, [qui sopra](#senza-un-progetto) |
 
 ## Che cosa è stato provato
 

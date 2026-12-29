@@ -1,6 +1,6 @@
 # AppStorEight
 
-Lo store di [Linux per iPad 1](https://github.com/baleight/PadEightOS): 20 app da aggiungere al sistema. L'iPad le scarica da qui.
+Lo store di [Linux per iPad 1](https://github.com/baleight/PadEightOS): 21 app da aggiungere al sistema. L'iPad le scarica da qui.
 
 | Tutte installate | Lo store | YouTube |
 |---|---|---|
@@ -38,14 +38,15 @@ Senza Wi-Fi, col cavo e Linux acceso, dal PC: `python3 -I app/negozio.py install
 | Navigatore | Google Chrome, che gira sul PC e si usa dall'iPad: i siti di oggi, coi video e l'audio; se vuoi, il tuo account Google | il cavo e un PC con Linux: vedi [`navigatore/`](navigatore/) |
 | Notizie | i titoli dei giornali e gli articoli, puliti | Wi-Fi |
 | Pannello | sulla scrivania: lo stato del PC, i suoi comandi, le sessioni e i permessi di Claude Code | il cavo e un PC con Linux: vedi [`pannello/`](pannello/) |
-| Posta | le email (IMAP e SMTP), Gmail anche con l'account Google; non Outlook e Hotmail | Wi-Fi |
+| Posta | Geary, un programma di posta leggero che gira sul PC e si usa dall'iPad (IMAP e SMTP; Outlook e Hotmail di solito no) | il cavo e un PC con Linux: vedi [`navigatore/`](navigatore/#la-posta-geary) |
+| Tema Gleam | l'aspetto di [GleamOS](https://github.com/Spidermonkey1234/gleam-os) su tutto l'iPad: colori, sette accenti, sfondi, icone e pannelli di vetro | |
 | Terminale | la riga di comando di Linux | |
 | Video | i video copiati e convertiti dal PC | il PC, una volta |
 | Wiki | Wikipedia, dizionario e traduttore, in italiano | Wi-Fi |
 | YouTube | cerca e guarda i video, anche solo audio e a schermo spento; iscrizioni, cronologia e video salvati restano sull'iPad, senza account | Wi-Fi |
 
 **Che cosa è stato provato.** Tutte sono provate sul PC con prove automatiche, e su un iPad 1 da 64 GB con tocchi simulati. **Mai provati**: Posta con una
-casella vera (solo con un server di prova), l'account Google in qualunque app (solo con un Google finto), e l'audio di YouTube e del Navigatore ascoltato da una persona. Per le due app che
+casella vera (solo con un server di prova), l'account Google in qualunque app (solo con un Google finto), e l'audio di YouTube e del Navigatore ascoltato da una persona. Per le app che
 usano il PC: [Pannello](pannello/README.md#che-cosa-è-stato-provato), [Navigatore](navigatore/README.md#che-cosa-è-stato-provato).
 
 ## Sicurezza
@@ -56,8 +57,8 @@ usano il PC: [Pannello](pannello/README.md#che-cosa-è-stato-provato), [Navigato
   e le sole chiamate al kernel che servono. Chi va su Internet vede solo la sua cartella; chi legge i tuoi file non può scrivere né usare la rete. Serve il
   sistema 1.2: con l'1.0 e l'1.1 le app funzionano lo stesso, ma senza gabbia.
 - **L'app vera e propria**, quella che disegna e riceve i tocchi, gira invece con tutti i permessi del sistema: se ne modifichi una, leggi quello che installi.
-- **I tuoi dati** restano sull'iPad. Le app parlano solo con i servizi che usano, elencati in [LICENZE.md](LICENZE.md#servizi-su-internet). La password della
-  posta è nella memoria dell'iPad senza cifratura.
+- **I tuoi dati** restano sull'iPad. Le app parlano solo con i servizi che usano, elencati in [LICENZE.md](LICENZE.md#servizi-su-internet). Account, password
+  e messaggi di Posta stanno sul PC.
 
 ## Scrivere un'app
 
@@ -114,13 +115,16 @@ Servono i sorgenti del sistema: metti le due cartelle una accanto all'altra e pr
 [README dei sorgenti](https://github.com/baleight/PadEightOS/blob/main/sorgenti/README.md).
 
 ```sh
-sh foto/build.sh && sh musica/build.sh && sh video/build.sh && sh cornice/build.sh      # i programmi a parte
+sh foto/build.sh && sh musica/build.sh && sh video/build.sh && sh cornice/build.sh && sh gleam/build.sh      # i programmi a parte
 bash pdf/mupdf.sh && sh pdf/build.sh                              # quello per i PDF, con MuPDF
 bash youtube/ffmpeg.sh && sh youtube/build.sh                     # quello per YouTube, con FFmpeg
 sh navigatore/build.sh                                            # e quello per il Navigatore
 bash app/compila.sh /tmp/app                                      # tutte le app, o solo quelle indicate dopo la cartella
 python3 -I app/negozio.py pubblica /tmp/app/app /tmp/app/icone .  # pacchetti, icone e catalogo firmato
 ```
+
+Anche Linux si aggiorna da qui: `app/negozio.py sistema ../sistema NEGOZIO` mette nel catalogo quello compilato in `sistema/`, con le novità scritte in
+`sorgenti/NOVITA`. Gli iPad con la 1.6 o una più nuova lo trovano da soli, purché il kernel sia lo stesso.
 
 Una versione pubblicata non cambia più: per un aggiornamento alza `versione` in `scheda.txt` e scrivi in `novita` che cosa cambia.
 

@@ -1,5 +1,7 @@
 nome Disegno
-versione 1.0
+versione 1.1
+sistema 1.5
 breve Un foglio bianco e dieci colori
-testo Si disegna col dito: dieci colori, quattro spessori, la gomma e Annulla. I disegni restano nei Documenti come immagini PNG e si possono riprendere più tardi.
+testo Si disegna col dito: dieci colori, quattro spessori, la gomma e Annulla. Si comincia dai disegni già salvati. I disegni restano nei Documenti come immagini PNG e si possono riprendere più tardi.
 simbolo palette
+novita Si apre sull'elenco dei disegni salvati: toccane uno per continuarlo.

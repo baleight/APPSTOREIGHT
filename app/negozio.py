@@ -4,6 +4,9 @@
   negozio.py chiave FILE.h             crea la chiave per firmare, se non c'e', e scrive in FILE.h quella pubblica (browser/chiave.h del sistema)
   negozio.py pubblica APP ICONE NEGOZIO [ID...]     da APP/ID/ (compila.sh) e dalle schede (ID/scheda.txt) fa NEGOZIO/pacchetti/ID-VERSIONE.app,
                                        le icone e il catalogo firmato. ICONE: la cartella dei simboli (ipadui icone). Senza ID: tutte
+  negozio.py sistema LINUX NEGOZIO     mette nel negozio il Linux che sta in LINUX (la cartella "sistema" di Linux per iPad 1): gli iPad che hanno
+                                       lo stesso kernel si aggiornano da Internet, gli altri sanno che serve il PC. Le novita' si leggono da
+                                       NOVITA, in SISTEMA: una riga sola
   negozio.py verifica NEGOZIO          controlla firma, pesi e impronte di tutto quello che c'e' in NEGOZIO
   negozio.py installa NEGOZIO [ID...]  mette le app sull'iPad collegato col cavo (Linux acceso), senza passare da Internet (--rifai: anche
                                        quelle che ha gia' in quella versione)
@@ -65,12 +68,29 @@ def pacchetto(cart, i, s, n):                   # sempre gli stessi byte, se il 
 def catalogo(t):                                # testo -> (testa, {id: campi}); None se non c'e' o non e' suo
     t = t[:t.rindex("firma ")] if "\nfirma " in t else t; b = [dict(righe(x)) for x in t.split("\n\n")]
     return b[0], {x["app"]: x for x in b[1:] if "app" in x}
+def testa_os(t): return "".join(f"{k} {t[k]}\n" for k in ("os", "osnovita") if t.get(k))        # Linux: i sistemi vecchi non guardano queste righe
+def chiudi(negozio, testa, icone, corpo, prima):       # il numero sale e il catalogo si firma, ma solo se e' cambiato qualcosa
+    fatto = lambda serie, data: f"AppStorEight 1\nserie {serie}\ndata {data}\nicone {icone}\n{testa_os(testa)}{corpo}"
+    if prima and fatto(testa["serie"], testa["data"]) == prima[:prima.rindex("firma ")]: print("Niente di nuovo da pubblicare."); return False
+    t = fatto(int(testa.get("serie", 0))+1, time.strftime("%Y-%m-%d")).encode(); scrivi(negozio+"/catalogo", t+f"firma {firma(t)}\n".encode()); return True
+def sistema(linux, negozio, rifai):
+    sys.path.insert(0, SIS); import initramfs
+    if not os.path.exists(negozio+"/catalogo"): sys.exit("Prima si pubblicano le app.")
+    prima = leggi(negozio+"/catalogo", "r"); testa, _ = catalogo(prima); v, nuc, b = initramfs.pacchetto(linux+"/initramfs.cpio.xz"); f = f"pacchetti/sistema-{v}.tar.gz"; vero = sha(leggi(linux+"/zImage")+leggi(linux+"/k48ap.dtb"))[:16]
+    if v != leggi(linux+"/VERSIONE", "r").strip() or nuc != vero or not re.fullmatch(r"\d+(\.\d+)*", v): sys.exit("Versione o kernel non sono quelli dell'initramfs: rifai build-sistema.sh")
+    if len(b) > MAX: sys.exit("sistema: troppo grande")
+    if testa.get("os") and versione(v) < versione(testa["os"].split()[0]): sys.exit(f"Linux {testa['os'].split()[0]} e' gia' pubblicato, e' piu' nuovo del {v}")
+    if os.path.exists(f"{negozio}/{f}") and leggi(f"{negozio}/{f}") != b and not rifai: sys.exit(f"Linux {v} e' cambiato ma la versione no: alza VERSIONE, o usa --rifai se non l'ha ancora scaricato nessuno.")
+    nov = leggi(SIS+"/NOVITA", "r").strip() if os.path.exists(SIS+"/NOVITA") else ""
+    if "\n" in nov or len(nov.encode()) > 900: sys.exit("NOVITA: una riga sola, corta")
+    scrivi(f"{negozio}/{f}", b); testa.update(os=f"{v} {nuc} {len(b)} {sha(b)} {f}", osnovita=nov)
+    if chiudi(negozio, testa, testa["icone"], prima[prima.index("\n\n")+1:prima.rindex("firma ")], prima): verifica(negozio)
 def pubblica(app, icone, negozio, ids, rifai):
     tutte = sorted(d for d in os.listdir(QUI) if os.path.isfile(f"{QUI}/{d}/scheda.txt")); n = api(); os.makedirs(negozio+"/pacchetti", exist_ok=True)
     prima = leggi(negozio+"/catalogo", "r") if os.path.exists(negozio+"/catalogo") else ""; testa, vecchie = catalogo(prima) if prima else ({}, {}); voci = []; disegni = []; male = []; nuove = 0
     for i in tutte:
         s = dict(righe(leggi(f"{QUI}/{i}/scheda.txt", "r"))); nome = f"pacchetti/{i}-{s['versione']}.app"; v = vecchie.get(i)
-        if not re.fullmatch(r"[a-z0-9]{1,23}", i) or not re.fullmatch(r"\d+(\.\d+)*", s["versione"]) or len(s["nome"].encode()) > 31 or not re.fullmatch(r"\d+(\.\d+)*", s.get("sistema", "1")): sys.exit(f"{i}: id, nome, versione o sistema non validi")
+        if i == "sistema" or not re.fullmatch(r"[a-z0-9]{1,23}", i) or not re.fullmatch(r"\d+(\.\d+)*", s["versione"]) or len(s["nome"].encode()) > 31 or not re.fullmatch(r"\d+(\.\d+)*", s.get("sistema", "1")): sys.exit(f"{i}: id, nome, versione o sistema non validi")
         d = leggi(f"{icone}/{i}.icona"); assert len(d) == 1+LATO*LATO, i; disegni.append(d[1:]); icona = {"icona": len(disegni)-1, "tinta": d[0]}
         if ids and i not in ids:
             if v: voci.append({**v, **icona})
@@ -87,9 +107,7 @@ def pubblica(app, icone, negozio, ids, rifai):
     if (nuove or rifai) and SIS and os.path.exists(gen+"/ipadui.h") and subprocess.run([sys.executable, "-I", SIS+"/desktop/moduli.py", "patto", gen, SIS+"/desktop/patto.txt", *(f"{QUI}/{i}" for i in tutte)]).returncode: sys.exit(1)
     im = png(LATO, LATO*len(disegni), b"".join(disegni)); ni = f"icone-{sha(im)[:10]}.png"; scrivi(f"{negozio}/{ni}", im)
     corpo = "".join("\n"+"".join(f"{k} {x}\n" for k, x in v.items()) for v in sorted(voci, key=lambda v: v["app"]))
-    fatto = lambda serie, data: f"AppStorEight 1\nserie {serie}\ndata {data}\nicone {ni} {len(im)} {sha(im)}\n{corpo}"
-    if prima and fatto(testa["serie"], testa["data"]) == prima[:prima.rindex("firma ")]: print("Niente di nuovo da pubblicare."); return
-    t = fatto(int(testa.get("serie", 0))+1, time.strftime("%Y-%m-%d")).encode(); scrivi(negozio+"/catalogo", t+f"firma {firma(t)}\n".encode())
+    if not chiudi(negozio, testa, f"{ni} {len(im)} {sha(im)}", corpo, prima): return
     for x in os.listdir(negozio):
         if re.fullmatch(r"icone-\w+\.png", x) and x != ni: os.unlink(f"{negozio}/{x}")
     verifica(negozio)
@@ -101,7 +119,10 @@ def verifica(negozio, pub=None):
     for i, v in app.items():
         b = leggi(f"{negozio}/{v['file']}")
         if len(b) != int(v["peso"]) or sha(b) != v["sha256"]: sys.exit(f"{i}: il pacchetto non e' quello del catalogo.")
-    print(f"Catalogo numero {testa['serie']}: {len(app)} app, {sum(int(v['peso']) for v in app.values())/1e6:.1f} MB, tutto a posto."); return app
+    if testa.get("os"):
+        v, _, l, h, f = testa["os"].split(); b = leggi(f"{negozio}/{f}")
+        if len(b) != int(l) or sha(b) != h: sys.exit("Linux: il pacchetto non e' quello del catalogo.")
+    print(f"Catalogo numero {testa['serie']}: {'Linux '+testa['os'].split()[0]+', ' if testa.get('os') else ''}{len(app)} app, {sum(int(v['peso']) for v in app.values())/1e6:.1f} MB, tutto a posto."); return app
 
 # ---------------------------------------------------------------- col cavo
 IP, PORTA = "192.168.7.2", 5558
@@ -140,6 +161,7 @@ def main():
     a = sys.argv[1:]; rifai = "--rifai" in a; a = [x for x in a if x != "--rifai"]; c = a[0] if a else ""
     if c == "chiave" and len(a) == 2: chiave(a[1])
     elif c == "pubblica" and len(a) > 3: pubblica(a[1], a[2], a[3], a[4:], rifai)
+    elif c == "sistema" and len(a) == 3: sistema(a[1], a[2], rifai)
     elif c == "verifica" and len(a) == 2: verifica(a[1])
     elif c == "installa" and len(a) > 1: installa(a[1], a[2:], rifai)
     elif c == "togli" and len(a) > 1:

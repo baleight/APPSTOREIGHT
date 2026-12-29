@@ -1,4 +1,5 @@
-// navigatore.c - app Navigatore: Chrome, sullo schermo dell'iPad. Chrome gira sul PC (../../navigatore/navigatore.py), in uno schermo privato: sull'iPad
+// navigatore.c - la meta' di Internet che usa Chrome (l'altra, per quando il PC non c'e', e' NetSurf: web.h nel sistema). Dal sistema 1.5 non ha un'icona sua.
+// Barra dei preferiti e impostazioni sono quelle di Internet (webconf.h). Chrome si vede sullo schermo dell'iPad. Chrome gira sul PC (../../navigatore/navigatore.py), in uno schermo privato: sull'iPad
 // non ci starebbe. "nv" (../../navigatore/nv.c) riceve le immagini dal cavo e le decodifica in RUNDIR/navi.fb; qui si copiano sullo schermo, e si
 // mandano tocchi, testo e tasti. Le barre e i menu della pagina sono quelli di Chrome.
 // Da AppStorEight si puo' anche dare alle altre app il permesso di usare l'account Google (dal sistema 1.3): qui passa soltanto (pe_, piu' sotto).
@@ -7,20 +8,23 @@
 #define NVBIN PROG("navigatore", "nv")
 #define NVDAT DOCDIR "/.navigatore"             // si ricorda se in Chrome si e' entrati con Google
 #define VISTO 1300                              // ms: un campo che si apre entro tanto da un tocco vuole la tastiera; uno che si apre da solo no
-enum { B_NV = B_APP + 720, B_NVKB, B_NVMENO, B_NVPIU, B_NVPIENO, B_NVRIAPRI, B_NVTORNA, S_NV = S_APP + 96 };
+enum { B_NV = B_APP + 720, B_NVKB, B_NVMENO, B_NVPIU, B_NVPIENO, B_NVRIAPRI, B_NVTORNA, B_NVSTELLA, S_NV = S_APP + 96 };
 static int nv_pid, nv_in = -1, nv_ev = -1, pc, got, chiuso, suona, indietro, pieno, dito, due;          // pc: il programma sul PC e' collegato; got: c'e' una pagina da mostrare; indietro: Chrome puo' tornare alla pagina di prima
 static int kbd, campo, cu_y = -1, cu_h, off, t_y, sx, sy; static long t_tocco, t_via;           // la tastiera; dove si scrive; di quanto la pagina e' spostata in su, perche' la tastiera non lo copra
-static unsigned *px; static char tit[204], err[204], pcn[40], attesa[2100]; static long t_attesa, t_ind; static int visto, google, da_app;        // t_ind: l'ultimo Indietro mandato a Chrome; da_app: la pagina l'ha aperta un'altra app; attesa: un indirizzo da aprire appena si puo', e da quando (0: si aspetta e basta); visto: da acceso, il PC si e' collegato almeno una volta
+static unsigned *px; static char tit[204], err[204], pcn[40], attesa[2100]; static long t_attesa, t_ind; static int google, da_app;        // t_ind: l'ultimo Indietro mandato a Chrome; da_app: la pagina l'ha aperta un'altra app; attesa: un indirizzo da aprire appena si puo', e da quando (0: si aspetta e basta)
 
 enum { PE_NO, PE_POI, PE_PC, PE_PAGINA, PE_MANCA };             // il permesso di Google per le altre app: niente; da chiedere appena c'e' il PC; chiesto al PC se e' pronto; aperta la pagina di Google; sul PC manca il client
+static int alta, da_web; static long t_apri, t_no, t_url; static char prima[420];      // alta: l'altezza detta a Chrome; da_web: ci si e' arrivati da una pagina di NetSurf; t_apri: si aspetta il PC per aprire Internet, senno' si usa NetSurf; t_no: quando non ha risposto; t_url: chiesto l'indirizzo, per la stella; prima: la pagina di apertura
+#define ATTESA 4000                             // ms che si danno al PC per rispondere
+#define RIPOSO 60000                            // e per quanto poi non ci si prova piu'
 static int pe_st; static long pe_t; static char pe_cose[48];     // quali app: posta,agenda,contatti,youtube
 
 static void cmd(const char *s) { if (nv_in >= 0) write(nv_in, s, strlen(s)); }
 static int bot(void) { return kbd ? KBY : NAVY; }
-static void pagina(void) { if (scr == S_NV) inval(0, TOPH, W, bot() - TOPH); }
+static void pagina(void) { if (scr == S_NV) inval(0, W_TOP, W, bot() - W_TOP); }
 static void vista(void)
 {
-    int v = bot() - TOPH, o = kbd && campo ? imax(0, imin((cu_y >= 0 ? cu_y + cu_h : t_y) + 40 - v, PG_H - v)) : 0;
+    int v = bot() - W_TOP, o = kbd && campo ? imax(0, imin((cu_y >= 0 ? cu_y + cu_h : t_y) + 40 - v, W_PH - v)) : 0;
     if (o != off) { off = o; pagina(); }
 }
 static void tastiera(int on) { if (on == kbd) return; kbd = on; t_via = 0; if (scr == S_NV) inval_all(); vista(); }
@@ -28,7 +32,7 @@ static void saluto(void)                        // le misure della pagina e i co
 {
     char c[64], x[8]; unsigned t = C(BOX); int i;
     for (i = 0; i < 6; i++) x[i] = "0123456789abcdef"[t >> (20 - 4 * i) & 15]; x[6] = 0;
-    snprintf(c, sizeof c, "V 1 %d %d %d %s\n", W, PG_H, as_dk ? 1 : 0, x); cmd(c);
+    snprintf(c, sizeof c, "V 1 %d %d %d %s\n", W, alta = W_PH, as_dk ? 1 : 0, x); cmd(c);
 }
 
 // ---------------------------------------------------------- nv, il programma che riceve
@@ -58,11 +62,11 @@ static void morto(int p) { if (p && p == nv_pid) { chiudi_tubi(); if (scr == S_N
 // ---------------------------------------------------------- quello che arriva
 static void mostra(int x, int y, int w, int h)
 {
-    int a = imax(TOPH, TOPH + y - off), b = imin(bot(), TOPH + y - off + h);
+    int a = imax(W_TOP, W_TOP + y - off), b = imin(bot(), W_TOP + y - off + h);
     if (!got) { got = 1; chiuso = 0; err[0] = 0; inval_all(); }
     if (scr != S_NV || rc_on || a >= b || pe_st == PE_MANCA) return;
     if (dlg_on || locked || cc_on || nt_on || toast[0] || show_cur) inval(x, a, w, b - a);
-    else blit(px - (TOPH - off) * W, x, a, x + w, b, orient);      // dritto sullo schermo, senza passare da bb
+    else blit(px - (W_TOP - off) * W, x, a, x + w, b, orient);      // dritto sullo schermo, senza passare da bb
 }
 // Il consenso si da' nella pagina di Google, in Chrome; il PC (consenso.py) manda quello che ne esce, e da qui va al sistema (google.h): lo mette al sicuro lui
 static void pe_no(const char *perche) { pe_st = PE_NO; if (scr == S_NV) go(S_STORE); two_lines("Non collegato", perche); }
@@ -70,6 +74,10 @@ static void pe_chiedi(void) { if (pc) { cmd("g ?\n"); pe_st = PE_PC; pe_t = t_ms
 static void pe_arriva(char *s)
 {
     char c[60]; int f, n;
+    if (!strncmp(s, "pagina ", 7)) {            // l'indirizzo della pagina, chiesto con la stella
+        if (!t_url) return;
+        t_url = 0; if (strncmp(s + 7, "http", 4)) say("Questa pagina non si può aggiungere"); else fav_tog(s + 7, tit); return;
+    }
     if (!strcmp(s, "pronto")) { if (pe_st != PE_PC) return; pe_st = PE_PAGINA; snprintf(c, sizeof c, "g %s\n", pe_cose); cmd(c); }
     else if (!strcmp(s, "manca")) { if (pe_st == PE_NO) return; pe_st = PE_MANCA; tastiera(0); if (scr == S_NV) inval_all(); }
     else if (!strncmp(s, "no ", 3)) { if (pe_st != PE_NO) pe_no(s + 3); }
@@ -80,20 +88,22 @@ static void pe_arriva(char *s)
     }
 }
 static void manda_cb(void);
+static void apertura(void) { char c[430]; if (!prima[0]) return; snprintf(c, sizeof c, "p %s\n", prima); cmd(c); prima[0] = 0; }      // il PC la apre solo se Chrome e' su una scheda vuota
 static void evento(char *l)
 {
-    int v[5] = {0, 0, 0, 0, 0}, i; char *s = l + (l[1] == ' ' ? 2 : 1), *q; const char *r = s;
+    int v[5] = {0, 0, 0, 0, 0}, i; char c0[16], *s = l + (l[1] == ' ' ? 2 : 1), *q; const char *r = s;
     switch (l[0]) {
     case 'D':
         for (i = 0; i < 5 && *r; i++) { v[i] = atoi(r); r = skip(r, 1); }
-        if (v[0] >= 0 && v[1] >= 0 && v[2] > 0 && v[3] > 0 && v[0] + v[2] <= W && v[1] + v[3] <= PG_H) mostra(v[0], v[1], v[2], v[3]);
+        if (v[0] >= 0 && v[1] >= 0 && v[2] > 0 && v[3] > 0 && v[0] + v[2] <= W && v[1] + v[3] <= W_PH) mostra(v[0], v[1], v[2], v[3]);
         if (v[4]) cmd("N\n");
         break;
     case 'P':
         pc = s[0] == '1'; got = chiuso = campo = indietro = pieno = 0; err[0] = tit[0] = 0; if (pc) strlcpy(pcn, skip(skip(s, 1), 1), sizeof pcn); tastiera(0); if (scr == S_NV) inval_all();
         if (pc) manda_cb();
         if (pc && pe_st == PE_POI) pe_chiedi(); else if (!pc && (pe_st == PE_PC || pe_st == PE_PAGINA)) pe_st = PE_POI;
-        visto |= pc; if (pc && attesa[0]) { static char c[2110]; snprintf(c, sizeof c, "o %s\n", attesa); cmd(c); attesa[0] = 0; }
+        if (pc) { t_no = 0; snprintf(c0, sizeof c0, "m %d\n", ws_eg); cmd(c0); if (t_apri) { t_apri = 0; apertura(); } }
+        if (pc && attesa[0]) { static char c[2110]; snprintf(c, sizeof c, "o %s\n", attesa); cmd(c); attesa[0] = 0; }
         break;
     case 'T':
         strlcpy(tit, s, sizeof tit); if (scr == S_NV) inval(0, 0, W, TOPH);
@@ -121,7 +131,9 @@ static void giro(void)
 {
     static char b[42000]; static int n, chi; int r, k; char *s, *e;
     if (t_via && t_ms >= t_via) { t_via = 0; if (!campo) tastiera(0); }
-    if (attesa[0] && t_attesa && !pc && t_ms - t_attesa > 4000) { rinuncia(); return; }
+    if (attesa[0] && t_attesa && !pc && t_ms - t_attesa > ATTESA) { rinuncia(); return; }
+    if (t_apri && !pc && t_ms - t_apri > ATTESA) { rinuncia(); return; }
+    if (t_url && t_ms - t_url > 4000) { t_url = 0; say("Il PC non dice l'indirizzo: aggiorna navigatore.py"); }
     if (pe_st == PE_PC && t_ms - pe_t > 3000) pe_no("Il programma del Navigatore sul PC è di una versione vecchia: aggiornalo, e riprova.");
     if (nv_ev < 0) { n = 0; return; }
     if (chi != nv_pid) { chi = nv_pid; n = 0; }
@@ -133,7 +145,7 @@ static void giro(void)
 }
 
 // ---------------------------------------------------------- dita e tastiera: tutto a Chrome, che scorre, ingrandisce e apre i suoi menu
-static void dillo(char che, int n, int x, int y) { char c[48]; snprintf(c, sizeof c, "t %c %d %d %d\n", che, n, imax(0, imin(W - 1, x)), imax(0, imin(PG_H - 1, y - TOPH + off))); cmd(c); }
+static void dillo(char che, int n, int x, int y) { char c[48]; snprintf(c, sizeof c, "t %c %d %d %d\n", che, n, imax(0, imin(W - 1, x)), imax(0, imin(W_PH - 1, y - W_TOP + off))); cmd(c); }
 static int tocco(int ev, int x, int y)
 {
     if (ev == T_DOWN) {
@@ -144,7 +156,7 @@ static int tocco(int ev, int x, int y)
     if (ev == T_MOVE) dillo('m', 0, x, y);
     if (ev == T_CANCEL) { dito = 0; dillo('x', 0, x, y); }
     if (ev == T_UP) {
-        dito = 0; dillo('s', 0, x, y); t_tocco = t_ms; t_y = y - TOPH + off;
+        dito = 0; dillo('s', 0, x, y); t_tocco = t_ms; t_y = y - W_TOP + off;
         if (campo && !kbd && iabs(x - sx) < 14 && iabs(y - sy) < 14 && (cu_y < 0 || (t_y > cu_y - 28 && t_y < cu_y + cu_h + 28))) tastiera(1);        // toccato di nuovo il campo in cui si stava scrivendo
     }
     return 1;
@@ -195,9 +207,10 @@ static void aspetta(void)                       // non c'e' ancora niente da mos
     if (err[0]) { empty(y, SY_warning, "Qualcosa non va", err); return; }
     if (chiuso) { empty(y, SY_language, "Chrome è chiuso", "Le schede che avevi aperte tornano da sole."); return; }
     if (pc) { empty(y, SY_language, "Apro Chrome sul PC", "Ci vuole qualche secondo."); return; }
+    if (t_apri || (attesa[0] && t_attesa)) { empty(y, SY_language, "Cerco il PC", "Se non risponde, uso il browser dell'iPad."); return; }
     if (!usb_up) empty(y, SY_cable, "Collega l'iPad al PC", "Chrome gira sul PC: qui arriva solo col cavo USB.");
     else empty(y, SY_desktop_windows, "Il PC non risponde ancora", "Appena si collega, Chrome compare da solo.");
-    y += 180; t = "Se non l'hai già fatto, avvia sul PC il programma del Navigatore: è nel repository di AppStorEight. Da quella cartella:"; h = para_h(&f_txt, w - 48, t);
+    y += 180; t = "Se non l'hai già fatto, avvia sul PC il programma che porta qui Chrome: è nel repository di AppStorEight. Da quella cartella:"; h = para_h(&f_txt, w - 48, t);
     card(x, y, w, h + 92); y = para(&f_txt, x + 24, y + 20, w - 48, t, C(ON_SURFACE_VAR)); rrect(x + 24, y + 8, w - 48, 44, 8, C(BOX_HIGHEST), 256);
     text(&f_m10, x + 40, y + 8 + (44 - f_m10.h) / 2, "python3 navigatore/navigatore.py", C(ON_SURFACE));
 }
@@ -210,25 +223,27 @@ static void manca(void)                          // il permesso per le altre app
 static void disegna(void)
 {
     int y, b = bot();
+    wb_draw();
     if (pe_st == PE_MANCA) { manca(); return; }
     if (!got || !px) { aspetta(); return; }
-    for (y = imax(cy0, TOPH); y < imin(cy1, b); y++) cpy32(bb + y * W + cx0, px + (y - TOPH + off) * W + cx0, cx1 - cx0);
+    for (y = imax(cy0, W_TOP); y < imin(cy1, b); y++) cpy32(bb + y * W + cx0, px + (y - W_TOP + off) * W + cx0, cx1 - cx0);
 }
 static const unsigned *righe(int y)             // per l'immagine delle app recenti: la pagina non passa da bb
 {
     int j; if (scr != S_NV || !px || !got) return 0;
-    for (j = imax(y, TOPH); j < imin(y + 4, bot()); j++) cpy32(bb + j * W, px + (j - TOPH + off) * W, W);
+    for (j = imax(y, W_TOP); j < imin(y + 4, bot()); j++) cpy32(bb + j * W, px + (j - W_TOP + off) * W, W);
     return 0;
 }
 static void bottoni(void)
 {
     int st = got && pe_st != PE_MANCA ? ST_TXT : ST_DIS, y = PORT ? 200 : 96;
     if (pe_st == PE_MANCA) add(B_NVTORNA, W / 2 - 110, y + 420, 220, 48, ST_ACC, "Ho capito"); else {
-    if (!got && !pc) add(B_NAVI, W / 2 - 110, y + 380, 220, 48, ST_NORM, "Usa l'app Internet");
+    if (!got && !pc) add(B_NAVI, W / 2 - 110, y + 380, 220, 48, ST_NORM, "Continua senza PC");
     if (!got && pc && (chiuso || err[0])) add(B_NVRIAPRI, W / 2 - 90, y + 180, 180, 48, ST_ACC, "Riapri"); }
     nav(B_NVKB, 292, 160, kbd ? ST_NORM : st, SY_keyboard "  Tastiera");
     nav(B_NVMENO, 460, 56, st, SY_text_decrease); nav(B_NVPIU, 520, 56, st, SY_text_increase);
     nav(B_NVPIENO, 584, 200, st, pieno ? SY_fullscreen_exit "  Mostra le barre" : SY_fullscreen "  Pagina intera");
+    nav(B_NVSTELLA, 899, 56, st, SY_star); nav(WB_GEAR, 960, 56, ST_TXT, SY_settings); wb_layout();
 }
 static int azione(int id)
 {
@@ -238,9 +253,13 @@ static int azione(int id)
     case B_NVMENO: cmd("k meno\n"); break;
     case B_NVPIU: cmd("k piu\n"); break;
     case B_NVPIENO: cmd("k intero\n"); break;         // com'e' andata lo dice il PC (G)
+    case B_NVSTELLA: if (got && pc && !t_url) { t_url = t_ms ? t_ms : 1; cmd("u\n"); } break;
+    case WB_GEAR: case WB_MORE: go(S_WSET); break;
     case B_NVTORNA: pe_st = PE_NO; go(S_STORE); break;
     case B_NVRIAPRI: chiuso = 0; err[0] = 0; cmd("v 1\n"); inval_all(); break;
-    default: return 0;
+    default:
+        if (scr != S_NV || id < WB_ROW || id >= WB_ROW + fv_n) return 0;
+        { static char u[2100]; strlcpy(u, fv[id - WB_ROW].u, sizeof u); if (!pc || !nv_open(u, 1)) w_open(u); }       // un preferito della barra
     }
     return 1;
 }
@@ -248,29 +267,36 @@ static int torna(void)
 {
     if (kbd) { tastiera(0); return 1; }
     if (pe_st == PE_MANCA) { azione(B_NVTORNA); return 1; }
-    if (!got || !pc) return 0;
+    if (!got || !pc) { if (!da_web) return 0; go(S_WEB); return 1; }
     if (pieno) { cmd("k intero\n"); return 1; }
     if (indietro) { t_ind = t_ms; cmd("k indietro\n"); return 1; }
+    if (da_web) { go(S_WEB); return 1; }
     return 0;                                   // la prima pagina: si esce
 }
-static void entra(int da) { (void)da; if (!nv_pid) parti(); cmd("z 0\nv 1\n"); if (pc) manda_cb(); }
-static void esce(int a) { if (a == S_NV) return; attesa[0] = 0; da_app = 0; pe_st = PE_NO; if (dito) { dito = 0; cmd("t x 0 0 0\n"); } tastiera(0); cmd("v 0\n"); }
+static void entra(int da) { (void)da; char c[32]; if (!nv_pid) parti(); else if (alta != W_PH) { got = 0; off = 0; snprintf(c, sizeof c, "s %d %d\n", W, alta = W_PH); cmd(c); }      // la barra dei preferiti e' stata tolta o messa
+    snprintf(c, sizeof c, "m %d\n", ws_eg); cmd(c); cmd("z 0\nv 1\n"); if (pc) manda_cb(); }
+static void esce(int a) { if (a == S_NV) return; attesa[0] = 0; da_app = da_web = 0; t_apri = t_url = 0; pe_st = PE_NO; if (dito) { dito = 0; cmd("t x 0 0 0\n"); } tastiera(0); cmd("v 0\n"); }
 static void dorme(int on) { if (on == 1) cmd("v 0\n"); else if (!on && scr == S_NV) cmd("v 1\n"); }
 static void zitto(void) { if (scr != S_NV) cmd("z 1\n"); }
-static void girato(void) { char c[32]; if (!nv_pid) return; got = 0; off = 0; tastiera(0); snprintf(c, sizeof c, "s %d %d\n", W, PG_H); cmd(c); if (scr == S_NV) inval_all(); }
+static void girato(void) { char c[32]; if (!nv_pid) return; got = 0; off = 0; tastiera(0); snprintf(c, sizeof c, "s %d %d\n", W, alta = W_PH); cmd(c); if (scr == S_NV) inval_all(); }
 static void ogni_secondo(void) { static int u; if (u != usb_up) { u = usb_up; if (scr == S_NV && !got) inval_all(); } }
 static int sveglio(void) { return suona && scr == S_NV; }      // un video: lo schermo non si spegne
-static const char *titolo(char *b, int n) { strlcpy(b, tit[0] ? tit : "Navigatore", n); return b; }
+static const char *titolo(char *b, int n) { strlcpy(b, tit[0] ? tit : "Internet", n); return b; }
 int nv_open(const char *url, int solo)          // da un'altra app: vedi servizi.h
 {
-    static char c[2110], v[2100]; const char *u;
+    static char c[2110], v[2100]; const char *u; int w = scr == S_WEB;
     if (!strncmp(url, "google:", 7)) { strlcpy(pe_cose, url + 7, sizeof pe_cose); attesa[0] = 0; if (scr != S_NV) go(S_NV); da_app = 1; t_ind = -9999; pe_chiedi(); return 1; }          // non e' un indirizzo: il permesso per altre app
+    if (!strncmp(url, "apri:", 5)) {            // si tocca Internet: Chrome com'era; se non c'era niente, questa pagina
+        if (scr == S_NV || !usb_up || (!pc && t_no && t_ms - t_no < RIPOSO)) return 0;
+        strlcpy(prima, url + 5, sizeof prima); attesa[0] = 0; go(S_NV); if (pc) apertura(); else t_apri = t_ms ? t_ms : 1;
+        return 1;
+    }
     if (!strncmp(url, "https://html.duckduckgo.com/html/?", 34)) { snprintf(v, sizeof v, "https://duckduckgo.com/?%s", url + 34); url = v; }        // la ricerca: qui ci vuole la pagina intera, non quella per i browser semplici
-    if (strlen(url) >= sizeof attesa || strncmp(url, "http", 4) || (!solo && (!usb_up || (!pc && !visto)))) return 0;
+    if (strlen(url) >= sizeof attesa || strncmp(url, "http", 4) || (!solo && (!usb_up || (!pc && t_no && t_ms - t_no < RIPOSO)))) return 0;
     for (u = url; *u; u++) if (*u <= ' ' || strchr("\"<>\\", *u)) return 0;
     if (!pc) { strlcpy(attesa, url, sizeof attesa); t_attesa = solo ? 0 : t_ms; }
     if (scr != S_NV) go(S_NV);
-    da_app = 1; t_ind = -9999; if (pc) { snprintf(c, sizeof c, "o %s\n", url); cmd(c); }
+    da_app = 1; da_web |= w; t_ind = -9999; if (pc) { snprintf(c, sizeof c, "o %s\n", url); cmd(c); }
     return 1;
 }
 int nv_stato(void)
@@ -279,9 +305,15 @@ int nv_stato(void)
     if (!letto) { letto = 1; if (rdfile(NVDAT, b, sizeof b) > 7 && !strncmp(b, "google ", 7)) google = b[7] == '1'; }
     return 1 | (pc && usb_up ? 2 : 0) | (google ? 4 : 0);
 }
-static void rinuncia(void)                      // il PC non si e' fatto vivo: la pagina che si aspettava la apre Internet
-{ static char u[2100]; strlcpy(u, attesa, sizeof u); attesa[0] = 0; visto = 0; if (scr == S_NV) w_visit(u); }
-static const struct ap_word words[] = {{B_NV, "Navigatore", "chrome chromium browser internet web google gmail drive sito siti pagina", 0}, {0}};
+static void rinuncia(void)                      // il PC non si e' fatto vivo: si va avanti con NetSurf
+{
+    static char u[2100], v[2100]; static const char g[] = "https://www.google.com/search?q=";
+    strlcpy(u, attesa, sizeof u); attesa[0] = prima[0] = 0; t_apri = 0; t_no = t_ms ? t_ms : 1; if (scr != S_NV) return;
+    if (!u[0]) { action(B_NAVI); return; }
+    if (!strncmp(u, g, sizeof g - 1)) { snprintf(v, sizeof v, "https://html.duckduckgo.com/html/?kl=it-it&q=%s", u + sizeof g - 1); w_visit(v); return; }      // li' i risultati di Google non si vedono
+    w_visit(u);
+}
+static const struct ap_word words[] = {{0}};
 APP = {APP_HEAD("navigatore", "Navigatore"), .home = B_NV, .ord = 12, .scr = {S_NV}, .words = words, .ev = {&nv_ev}, .sym = &ic_explore, .hue = 13, .stop = ferma, .close = ferma, .leave = esce, .enter = entra, .layout = bottoni,
     .draw = disegna, .title = titolo, .action = azione, .back = torna, .kb = kb_nv, .key = tasto, .touch = tocco, .pinch = pizzico, .turned = girato, .tick = giro, .second = ogni_secondo, .reaped = morto, .busy = sveglio, .hush = zitto,
     .sleep = dorme, .row = righe};

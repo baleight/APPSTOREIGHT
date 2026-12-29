@@ -72,7 +72,7 @@ SOPRA, COPIA = 3, 1
 # La tastiera che si dichiara a Chrome: solo i tasti che non sono testo (il testo entra com'e', da scrivi()) e le lettere delle scorciatoie. I numeri sono quelli di evdev piu' 8
 KEYMAP = """xkb_keymap {
 xkb_keycodes "k" { minimum = 8; maximum = 255; <ESC>=9; <BKSP>=22; <TAB>=23; <RTRN>=36; <LCTL>=37; <LFSH>=50; <SPCE>=65; <LALT>=64; <AC01>=38; <AB03>=54; <AB04>=55; <AD05>=28; <AD03>=26; <AC04>=41; <AB02>=53; <AD04>=27; <AD02>=25; <AC09>=46;
- <AE10>=19; <AE11>=20; <AE12>=21; <HOME>=110; <UP>=111; <PGUP>=112; <LEFT>=113; <RGHT>=114; <END>=115; <DOWN>=116; <PGDN>=117; <DELE>=119; <FK05>=71; <FK11>=95; };
+ <AE10>=19; <AE11>=20; <AE12>=21; <HOME>=110; <UP>=111; <PGUP>=112; <LEFT>=113; <RGHT>=114; <END>=115; <DOWN>=116; <PGDN>=117; <DELE>=119; <FK05>=71; <FK06>=72; <FK11>=95; };
 xkb_types "k" { type "ONE_LEVEL" { modifiers = none; map[none] = Level1; level_name[Level1] = "Any"; };
  type "ALPHABETIC" { modifiers = Shift+Lock; map[Shift] = Level2; map[Lock] = Level2; level_name[Level1] = "Base"; level_name[Level2] = "Caps"; };
  type "TWO_LEVEL" { modifiers = Shift; map[Shift] = Level2; level_name[Level1] = "Base"; level_name[Level2] = "Shift"; }; };
@@ -80,12 +80,12 @@ xkb_compatibility "k" { interpret Any+AnyOf(all) { action = SetMods(modifiers=mo
 xkb_symbols "k" { key <ESC> {[Escape]}; key <BKSP> {[BackSpace]}; key <TAB> {[Tab]}; key <RTRN> {[Return]}; key <LCTL> {[Control_L]}; key <LFSH> {[Shift_L]}; key <LALT> {[Alt_L]}; key <SPCE> {[space]};
  key <AC01> {[a,A]}; key <AB03> {[c,C]}; key <AB04> {[v,V]}; key <AD05> {[t,T]}; key <AD03> {[e,E]}; key <AC04> {[f,F]}; key <AB02> {[x,X]}; key <AD04> {[r,R]}; key <AD02> {[w,W]}; key <AC09> {[l,L]};
  key <AE10> {[0]}; key <AE11> {[minus]}; key <AE12> {[plus]};
- key <HOME> {[Home]}; key <UP> {[Up]}; key <PGUP> {[Prior]}; key <LEFT> {[Left]}; key <RGHT> {[Right]}; key <END> {[End]}; key <DOWN> {[Down]}; key <PGDN> {[Next]}; key <DELE> {[Delete]}; key <FK05> {[F5]}; key <FK11> {[F11]};
+ key <HOME> {[Home]}; key <UP> {[Up]}; key <PGUP> {[Prior]}; key <LEFT> {[Left]}; key <RGHT> {[Right]}; key <END> {[End]}; key <DOWN> {[Down]}; key <PGDN> {[Next]}; key <DELE> {[Delete]}; key <FK05> {[F5]}; key <FK06> {[F6]}; key <FK11> {[F11]};
  modifier_map Control { <LCTL> }; modifier_map Shift { <LFSH> }; modifier_map Mod1 { <LALT> }; }; };"""
 MAIUSC, CTRL, ALT = 1, 4, 8
 TASTI = {"indietro": (105, ALT), "avanti": (106, ALT), "ricarica": (63, 0), "indirizzo": (38, CTRL), "scheda": (20, CTRL), "chiudi": (17, CTRL), "cancella": (14, 0), "invio": (28, 0), "tab": (15, 0), "esc": (1, 0), "canc": (111, 0),
          "sinistra": (105, 0), "destra": (106, 0), "su": (103, 0), "giu": (108, 0), "inizio": (102, 0), "fine": (107, 0), "paginasu": (104, 0), "paginagiu": (109, 0), "tutto": (30, CTRL), "copia": (46, CTRL), "taglia": (45, CTRL),
-         "incolla": (47, CTRL), "cerca": (33, CTRL), "piu": (13, CTRL), "meno": (12, CTRL), "normale": (11, CTRL), "intero": (87, 0), "riapri": (20, CTRL | MAIUSC)}
+         "incolla": (47, CTRL), "cerca": (33, CTRL), "piu": (13, CTRL), "meno": (12, CTRL), "normale": (11, CTRL), "intero": (87, 0), "riapri": (20, CTRL | MAIUSC), "riquadro": (64, 0), "maiusc": (42, 0)}
 
 
 class Ogg:                                      # un oggetto di Wayland: numero, interfaccia, versione
@@ -101,7 +101,8 @@ class Sup:
 
 
 class Schermo:
-    def __init__(s, w, h, via, registro=None):
+    def __init__(s, w, h, via, registro=None, topo=False):
+        s.topo, s.punta, s.gesto, s.presi = topo, None, None, set()          # topo: a chi le dita non le capisce (Geary) si fa credere che sia un mouse
         s.via, s.reg, s.ser, s.titolo, s.campo, s.fk, s.mio, s.suo = via, registro, 0, "", None, None, None, None
         s.barra = 0; s.sporco, s.top, s.pop, s.clienti, s.dita, s.lettori, s.guasti = [], [], [], [], {}, {}, collections.deque(maxlen=50); s.stat = collections.Counter(); s.ignorati = collections.Counter()
         s.su_titolo = s.su_campo = s.su_copia = s.su_pieno = lambda *a: None          # chi vuole sapere: il titolo, il campo in cui si scrive, il testo copiato, la pagina a tutto schermo
@@ -139,7 +140,49 @@ class Schermo:
     def prendi(s): r, s.sporco = s.sporco, []; return r
     def tutto(s): s.sporco = [(0, 0, s.W, s.H)]
 
+    # un dito che diventa un mouse: toccare e' un clic, strisciare e' la rotella, tenere fermo e' il tasto destro
+    def _punta(s, x, y):                        # il puntatore va li': -> (la connessione, il suo puntatore), o None
+        u, ox, oy = s.sotto(x, y); p = s.punta
+        if p and (p not in p.c.sup.values()): p = s.punta = None
+        if p and p is not u and (o := p.c.primo("wl_pointer")): p.c.ev(o, "leave", s.serie(), p.o.id); p.c.ev(o, "frame"); p.c.svuota()
+        s.punta = u
+        if not u or not (o := u.c.primo("wl_pointer")): return None
+        if p is not u: u.c.ev(o, "enter", s.serie(), u.o.id, x - ox, y - oy)
+        u.c.ev(o, "motion", s.ms(), x - ox, y - oy); u.c.ev(o, "frame"); return u, o
+    def menu(s): return any(u in s.presi for u in s.pop)          # un menu aperto; le scritte che spuntano accanto ai pulsanti non lo sono
+    def _topo(s, tipo, n, x, y):
+        if n: return False                      # il secondo dito non serve
+        if tipo == "g":
+            u = s.sotto(x, y)[0]; s.gesto = None
+            if not u: return False
+            if s.menu() and u.radice() not in s.pop: s.chiudi_pop()
+            else: s.gesto = [x, y, x, y, time.monotonic(), False]
+            return True
+        g = s.gesto
+        if not g: return False
+        if tipo == "x": s.gesto = None; tipo = "s"; g[4] = None
+        if tipo == "m" and not g[5] and max(abs(x - g[0]), abs(y - g[1])) > 10: g[5] = s._punta(g[0], g[1]) or (None, None); g[2:4] = x, y; return True
+        if g[5]:
+            u, o = g[5]
+            if not u or u not in u.c.sup.values(): return False
+            c = u.c
+            if tipo == "m":
+                k = 10 / max(100, min(u.h, s.H) - 46) ** (2 / 3); c.ev(o, "axis_source", 1)          # GTK moltiplica per l'altezza elevata a 2/3: cosi' la pagina sta sotto il dito
+                for a, d in ((0, g[3] - y), (1, g[2] - x)):
+                    if d: c.ev(o, "axis", s.ms(), a, d * k)
+                g[2:4] = x, y
+            else: s.gesto = None; c.ev(o, "axis_source", 1); c.ev(o, "axis_stop", s.ms(), 0); c.ev(o, "axis_stop", s.ms(), 1)          # il resto dello slancio lo fa lui
+            c.ev(o, "frame"); c.svuota(); return True
+        if tipo == "s":
+            s.gesto = None
+            if g[4] is None or not (p := s._punta(g[0], g[1])): return False
+            u, o = p; c = u.c; s.fuoco(u); b = 273 if time.monotonic() - g[4] > .55 else 272
+            for giu in (1, 0): c.ev(o, "button", s.serie(), s.ms(), b, giu); c.ev(o, "frame")
+            c.ev(o, "leave", s.serie(), u.o.id); c.ev(o, "frame"); s.punta = None; c.svuota()           # il dito non resta li' sopra: niente scritte che spuntano, ne' righe accese
+        return True
+
     def tocco(s, tipo, n, x, y):                # tipo: g(iu), m(uovi), s(u), x (non era per lui)
+        if s.topo: return s._topo(tipo, n, x, y)
         if tipo == "g":
             u, ox, oy = s.sotto(x, y)
             if not u: return False
@@ -189,10 +232,13 @@ class Schermo:
         pix.pixman_image_unref(s.img); s._foglio(w, h)
         for c in s.clienti:
             for o in [o for o in c.ogg.values() if o.i == "wl_output"]: c.ev(o, "mode", 3, w, h, 60000); c.ev(o, "done")
-        for u in s.top: u.c.configura(u)
+        for u in s.top: u.c.configura(u); s.topo and u.dentro and u.w and s.in_mezzo(u)
         for c in s.clienti: c.svuota()
         s.sporco = []; s.segna(0, 0, w, h)
 
+    def in_mezzo(s, u):
+        g = u.geo or (0, 0, u.w, u.h); xy = max(0, (s.W - g[2]) // 2), max(0, (s.H - g[3]) // 2)
+        if xy != (u.x, u.y): s.via_da_schermo(u); u.x, u.y = xy
     def chiudi_ultima(s):                       # come toccare la X della finestra davanti
         if s.top: u = s.top[-1]; u.c.ev(u.xt, "close"); u.c.svuota()
 
@@ -372,7 +418,7 @@ class Cliente:
         for n, (i, v) in enumerate(GLOBALI, 1): s.ev(r, "global", n, i, v)
     def wl_registry_bind(s, o, n, no):
         if no.i == "wl_shm": s.ev(no, "format", 0); s.ev(no, "format", 1)
-        elif no.i == "wl_seat": s.ev(no, "capabilities", 2 | 4); s.ev(no, "name", "ipad")
+        elif no.i == "wl_seat": s.ev(no, "capabilities", 2 | (1 if s.S.topo else 4)); s.ev(no, "name", "ipad")
         elif no.i == "wl_output":
             s.ev(no, "geometry", 0, 0, 197, 148, 0, "Apple", "iPad", 0); s.ev(no, "mode", 3, s.S.W, s.S.H, 60000); s.ev(no, "scale", 1)
             if no.v >= 4: s.ev(no, "name", "IPAD-1"); s.ev(no, "description", "iPad")
@@ -416,6 +462,8 @@ class Cliente:
                     S.via_da_schermo(u)
                     if u.img: pix.pixman_image_unref(u.img)
                     u.w, u.h = b.w, b.h; u.mem = ctypes.create_string_buffer(b.w * b.h * 4); u.img = pix.pixman_image_create_bits(ARGB, b.w, b.h, ctypes.addressof(u.mem), b.w * 4)
+                if S.topo and u.ruolo == "finestra" and u.dentro:          # le finestrelle in mezzo allo schermo
+                    S.in_mezzo(u)
                 nuova = not u.mappata
                 if nuova: u.mappata = True; u.danni = [(0, 0, b.w, b.h)]
                 for x, y, w, h in u.danni:
@@ -466,9 +514,11 @@ class Cliente:
         if u in s.S.top: s.S.top.remove(u)
         s.S.sfoca(u); s.S._titolo()
     def xdg_surface_get_popup(s, o, no, pa, po): u = no.u = o.u; u.ruolo = "menu"; u.xp = no; u.dentro = s.ogg[pa].u if pa in s.ogg else s.S.top[-1] if s.S.top else None; s.posa(u, s.ogg[po].p); s.S.pop.append(u)
+    def xdg_popup_grab(s, o, sede, n): s.S.presi.add(o.u)
     def xdg_popup_reposition(s, o, po, tok): s.S.via_da_schermo(o.u); o.u.mappata = o.u.img is not None; s.posa(o.u, s.ogg[po].p); s.ev(o, "repositioned", tok); s.configura(o.u); x, y = s.S.dove(o.u); s.S.segna(x, y, o.u.w, o.u.h)
     def xdg_popup_destroy(s, o):
         s.S.via_da_schermo(o.u)
+        s.S.presi.discard(o.u)
         if o.u in s.S.pop: s.S.pop.remove(o.u)
 
     def posa(s, u, p):                          # dove va un menu: il punto d'aggancio, da che parte si apre, e poi dentro lo schermo

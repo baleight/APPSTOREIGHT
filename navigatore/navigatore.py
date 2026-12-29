@@ -33,10 +33,12 @@ CRITERI = {     # le regole che Chrome segue (chrome://policy): valgono solo per
     "PromptForDownloadLocation": False, "DownloadDirectory": "/scaricati", "DefaultBrowserSettingEnabled": False, "RestoreOnStartup": 1, "PromotionsEnabled": False, "BrowserGuestModeEnabled": False, "BrowserAddPersonEnabled": False,
     "HardwareAccelerationModeEnabled": False, "GenAILocalFoundationalModelSettings": 1, "AIModeSettings": 1, "HelpMeWriteSettings": 2, "TabCompareSettings": 2, "HistorySearchSettings": 2, "LensOverlaySettings": 1, "LensRegionSearchEnabled": False,
     "DefaultFileSystemReadGuardSetting": 2, "DefaultFileSystemWriteGuardSetting": 2, "DefaultLocalFontsSetting": 2, "DefaultIdleDetectionSetting": 2, "DefaultSensorsSetting": 2, "DefaultWindowManagementSetting": 2, "EnableMediaRouter": False,
-    "BrowserLabsEnabled": False, "WebAppInstallByUserEnabled": False, "UrlKeyedAnonymizedDataCollectionEnabled": False, "SpellCheckServiceEnabled": False, "ImportSavedPasswords": False}
+    "BrowserLabsEnabled": False, "DefaultSearchProviderEnabled": True, "WebAppInstallByUserEnabled": False, "UrlKeyedAnonymizedDataCollectionEnabled": False, "SpellCheckServiceEnabled": False, "ImportSavedPasswords": False}
 OPZIONI = ["--ozone-platform=wayland", "--disable-gpu", "--enable-wayland-ime", "--wayland-text-input-version=3", "--password-store=basic", "--no-first-run", "--no-default-browser-check", "--disable-breakpad", "--lang=it",
            "--top-chrome-touch-ui=enabled", "--touch-events=enabled", "--enable-features=OverlayScrollbar", "--disable-features=TouchDragAndDrop"]
 
+# il motore scelto in Internet, nelle impostazioni: vale anche per la barra di Chrome (nell'ordine di ws_e, in webconf.h)
+MOTORI = [("DuckDuckGo", "https://duckduckgo.com/?q={searchTerms}"), ("Bing", "https://www.bing.com/search?q={searchTerms}"), ("Google", "https://www.google.com/search?q={searchTerms}"), ("Wikipedia", "https://it.wikipedia.org/w/index.php?search={searchTerms}")]
 
 def scaricati():                                # la cartella degli scaricamenti dell'utente, e dentro una per l'iPad
     try: d = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True, timeout=5).stdout.strip()
@@ -124,7 +126,7 @@ class Suono:
 
 # ------------------------------------------------------------------ Chrome, nel suo recinto
 class Chrome:
-    def __init__(s, uscita): s.uscita = uscita; s.p = None; s.nato = s.finire = 0
+    def __init__(s, uscita, motore=2): s.uscita, s.motore, s.tinta = uscita, motore, ""; s.p = None; s.nato = s.finire = 0
     def recinto(s, etc):
         r = ["bwrap", "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--unshare-cgroup-try", "--hostname", "ipad", "--die-with-parent", "--new-session", "--cap-drop", "ALL", "--ro-bind", "/usr", "/usr", "--tmpfs", "/etc"]
         for n in ETC: r += ["--ro-bind-try", "/etc/" + n, "/etc/" + n]
@@ -139,13 +141,16 @@ class Chrome:
         prog, etc = browser(); s.scaricati = os.environ.get("NAVIGATORE_SCARICATI") or scaricati(); os.makedirs(s.scaricati, exist_ok=True)
         for d in ("casa", "chrome", "criteri"): os.makedirs(os.path.join(DATI, d), mode=0o700, exist_ok=True)
         os.chmod(DATI, 0o700)
-        with open(os.path.join(DATI, "criteri", "ipad.json"), "w") as f: json.dump({**CRITERI, **({"BrowserThemeColor": tinta} if tinta else {})}, f)
+        s.tinta = tinta; s.criteri()
         s._preferenze(); amb = {"HOME": "/casa", "PATH": "/usr/bin:/bin", "LANG": os.environ.get("LANG", "it_IT.UTF-8"), "XDG_RUNTIME_DIR": "/corsa", "WAYLAND_DISPLAY": "/corsa/schermo", "GTK_THEME": "Adwaita:dark" if scuro else "Adwaita"}
         if os.environ.get("TZ"): amb["TZ"] = os.environ["TZ"]
         if s.uscita: amb.update(PULSE_SERVER="unix:/corsa/suono", PULSE_SINK=s.uscita)
         a = [prog, "--user-data-dir=/profilo"] + OPZIONI + (["--force-dark-mode"] if scuro else []) + ([] if s.uscita else ["--mute-audio"]) + shlex.split(os.environ.get("NAVIGATORE_OPZIONI", "")) + ([url] if url else [])
         with open(os.path.join(DATI, "chrome.log"), "wb") as log: s.p = subprocess.Popen(s.recinto(etc) + a, env=amb, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
         s.nato = time.monotonic(); s.finire = 0
+    def criteri(s):                             # Chrome li rilegge da solo quando cambiano
+        n, u = MOTORI[s.motore]
+        with open(os.path.join(DATI, "criteri", "ipad.json"), "w") as f: json.dump({**CRITERI, "DefaultSearchProviderName": n, "DefaultSearchProviderKeyword": n.lower(), "DefaultSearchProviderSearchURL": u, **({"BrowserThemeColor": s.tinta} if s.tinta else {})}, f)
     def _preferenze(s):                         # se l'ultima volta e' stato interrotto (la corrente, il PC spento) riapre le schede senza chiedere; i file da mandare a un sito si cercano fra gli scaricati
         f = os.path.join(DATI, "chrome/Default/Preferences"); os.makedirs(os.path.dirname(f), mode=0o700, exist_ok=True)
         try:
@@ -198,9 +203,11 @@ def scheda_usb():                               # la rete del cavo: (nome, indir
     return None
 
 
+VUOTA = re.compile("Nuova scheda|New Tab")
 class Navigatore:
+    PORTA, NOME = PORTA, "Chrome"               # la Posta (posta.py) ha i suoi
     def __init__(s, dove=None):
-        s.dove, s.ipad, s.S, s.D, s.chrome, s.suono, s.copione = dove, None, None, None, None, Suono(), None; s.consenso = None; s.esiti = queue.SimpleQueue(); s.campana = os.pipe()
+        s.dove, s.ipad, s.S, s.D, s.chrome, s.suono, s.copione = dove, None, None, None, None, Suono(), None; s.motore, s.cattura, s.preso = 2, 0, None; s.consenso = None; s.esiti = queue.SimpleQueue(); s.campana = os.pipe()
         s.basta = s.riparti = False; s.vede = False; s.volo = 0; s.riprova = s.battuto = s.sparito = s.guardato = 0; s.buf = b""; s.appunti = s.torna = s.biscotti = None; s.menu_era = False; s.indietro = 0; s.nostro = False; s.google = "0"; s.W, s.H, s.scuro, s.tinta = 1024, 676, False, ""; s.visti = None; s.aspetta = s.t_volo = 0; s.conti = [0, 0, 0, 0.]; s.partiti = collections.deque(maxlen=4); s.t_conti = 0
 
     # ---- la presa
@@ -216,7 +223,7 @@ class Navigatore:
             # se l'iPad si riavvia o si stacca il cavo nessuno saluta: ce ne si accorge entro una decina di secondi, e ci si ricollega
             k.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
             for o, v in ((socket.TCP_KEEPIDLE, 4), (socket.TCP_KEEPINTVL, 2), (socket.TCP_KEEPCNT, 3), (socket.TCP_USER_TIMEOUT, 10000)): k.setsockopt(socket.IPPROTO_TCP, o, v)
-            k.connect(s.dove or (IPAD, PORTA)); k.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1); k.settimeout(5)
+            k.connect(s.dove or (IPAD, s.PORTA)); k.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1); k.settimeout(5)
         except OSError: k.close(); return
         s.ipad = k; s.buf = b""; s.volo = 0; s.vede = False; s.manda("I", f"{VERSIONE} {socket.gethostname()}")
     def manda(s, tipo, d=b""):
@@ -256,6 +263,12 @@ class Navigatore:
         elif c == "s": w, h = a.split(); s.W, s.H = max(320, min(1024, int(w))), max(320, min(1024, int(h))); S and S.ridimensiona(s.W, s.H); s.D and s.D.scorda()
         elif c == "v": s.visibile(a == "1")
         elif c == "o": s.apri(a)
+        elif c == "p": s.prima(a)
+        elif c == "u" and S: s.copione = s._indirizzo(); s.aspetta = 0
+        elif c == "m":
+            if 0 <= int(a) < len(MOTORI) and int(a) != s.motore:
+                s.motore = int(a)
+                if s.chrome: s.chrome.motore = s.motore; s.chrome.criteri()
         elif c == "g": s.chiedi_google(a)
         elif c == "q": s.chrome and s.chrome.saluta()
     def tasto(s, nome):                         # "intero" fa come F11; ma se a tutto schermo ci e' andato il sito (un video), si esce con Esc
@@ -279,20 +292,34 @@ class Navigatore:
         if not browser() or not shutil.which("bwrap"): s.manda("E", "Sul PC manca " + ("bubblewrap" if browser() else "Google Chrome") + ": lancia navigatore.py controlla"); return
         os.makedirs(CORSA, mode=0o700, exist_ok=True); s.riparti = False
         s.S = Schermo(s.W, s.H, os.path.join(CORSA, "schermo"), open(os.environ["NAVIGATORE_REGISTRO"], "w") if os.environ.get("NAVIGATORE_REGISTRO") else None); s.S.su_titolo, s.S.su_campo, s.S.su_copia, s.S.su_pieno = s.di_titolo, s.di_campo, s.di_copia, s.di_pieno; s.nostro = False
-        s.D = Disegno(s.S); s.chrome = Chrome(None if os.environ.get("NAVIGATORE_MUTO") else s.suono.pronta()); s.chrome.parte(s.scuro, s.tinta, url); s.suono.ascolta(); s.visti = s.torna = None
+        s.D = Disegno(s.S); s.chrome = Chrome(None if os.environ.get("NAVIGATORE_MUTO") else s.suono.pronta(), s.motore); s.chrome.parte(s.scuro, s.tinta, url); s.suono.ascolta(); s.visti = s.torna = None
         if s.appunti: s.S.appunti(s.appunti)
     def spento(s):                              # Chrome non c'e' piu': chiuso dall'utente, da noi o caduto
         c = s.chrome; s.chrome = None; s.S.spegni(); s.S = s.D = s.copione = None; s.volo = 0; s.suono.via(); ora = time.monotonic()
         if s.riparti and s.ipad: s.accendi(); return
-        if c.p.returncode and ora - c.nato < 5 and not c.finire: di("Chrome non parte:", c.perche()); s.manda("E", "Chrome non parte: " + c.perche())
+        if c.p.returncode and ora - c.nato < 5 and not c.finire: di(s.NOME, "non parte:", c.perche()); s.manda("E", s.NOME + " non parte: " + c.perche())
         else: s.manda("X")
     def apri(s, url):
         if not re.fullmatch(r"https?://[^\s\x00-\x1f\x7f\"<>\\]{1,2000}", url): return
         if not s.chrome: s.accendi(url)
         elif s.S and not s.chrome.apri(url): s.copione = s._apri(url); s.aspetta = 0; s.passo()
+    def prima(s, url):                          # Internet appena aperto: se Chrome non ha niente da mostrare, la pagina di apertura
+        if re.fullmatch(r"https?://[^\s\x00-\x1f\x7f\"<>\\]{1,2000}", url) and s.S and not s.copione: s.copione = s._prima(url); s.aspetta = 0
+    def _prima(s, url):
+        S = s.S; yield (lambda: S.fk and S.titolo), 10
+        yield None, .3
+        if VUOTA.match(S.titolo or ""): yield from s._apri(url)
+    def _indirizzo(s):                          # l'indirizzo della pagina, per i preferiti dell'iPad: lo si copia dalla barra, come farebbe una persona. Gli appunti restano quelli di prima
+        S = s.S; s.preso = None; s.cattura = time.monotonic() + 3; S.comando("indirizzo"); yield (lambda: (S.campo or {}).get("scopo") == "url"), 1
+        S.comando("tutto"); yield None, .05
+        S.comando("copia"); yield (lambda: s.preso is not None), 1.5
+        S.comando("esc"); yield None, .05
+        S.comando("esc"); s.cattura = 0
+        if s.appunti: S.appunti(s.appunti)
+        s.manda("O", "pagina " + (s.preso if re.fullmatch(r"https?://[^\s\x00-\x1f\x7f\"<>\\]{1,1000}", s.preso or "") else "-"))
     def _apri(s, url):                          # di riserva: scrivendolo nella barra, come farebbe una persona
         S = s.S; yield (lambda: S.fk and S.titolo), 10
-        S.comando("indirizzo" if S.titolo.startswith("Nuova scheda") else "scheda"); yield (lambda: (S.campo or {}).get("scopo") == "url"), 2
+        S.comando("indirizzo" if VUOTA.match(S.titolo) else "scheda"); yield (lambda: (S.campo or {}).get("scopo") == "url"), 2
         S.scrivi(url); yield None, .12
         S.comando("canc"); yield None, .05      # via quello che la barra avesse aggiunto da se'
         S.comando("invio")
@@ -307,9 +334,12 @@ class Navigatore:
     def di_titolo(s, t): s.manda("T", re.sub(r" [-–—] (Google Chrome|Chromium)$", "", t)[:200])
     def di_campo(s, c):                         # dove si scrive: il tipo e il rettangolo del cursore
         S = s.S
+        if s.cattura > time.monotonic(): return
         if not c: s.manda("K", "0"); return
         x, y, w, h = c.get("cursore", (0, -1, 0, 0)); ox, oy = S.dove(S.fk) if S.fk else (0, 0); s.manda("K", f"1 {c.get('scopo', 'normale')} {x + (ox or 0)} {y + (oy or 0) if y >= 0 else -1} {w} {h}")
-    def di_copia(s, t): s.ipad and s.spedisci(struct.pack("<IB", len(b := t.encode()[:40000]), 67) + b)
+    def di_copia(s, t):
+        if s.cattura > time.monotonic(): s.preso = t; return
+        s.appunti = t[:8000]; s.ipad and s.spedisci(struct.pack("<IB", len(b := t.encode()[:40000]), 67) + b)
     def freccia(s):                             # la freccia indietro di Chrome e' accesa? Si guarda com'e' disegnata: spenta e' piu' tenue di quella per ricaricare, che le sta accanto
         S = s.S; W4 = S.W * 4; v = lambda x, y: S.px[y * W4 + x * 4 + 1]
         m = v(S.W - 26, 57); punti = "".join("#" if abs(v(S.W - 26, y) - m) > 60 else " " for y in range(57, 80)).split()
@@ -442,16 +472,16 @@ def manca():
     except SystemExit as e: m.append(str(e))
     if not (shutil.which("pactl") and shutil.which("parec")): m.append("pactl e parec (pacchetto pulseaudio-utils, o libpulse): senza, funziona ma non si sente")
     return m
-def installa(si=True):
-    d = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "systemd/user"); f = f"{d}/navigatore.service"; q = lambda x: '"' + x.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%") + '"'
+def installa(si=True, nome="navigatore", unita=None, file=__file__, dati=None):
+    d = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "systemd/user"); f = f"{d}/{nome}.service"; q = lambda x: '"' + x.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%") + '"'
     if si:
         os.makedirs(d, exist_ok=True)
-        with open(f, "w") as g: g.write(UNITA.format(python=q(sys.executable), file=q(os.path.abspath(__file__))))
-        subprocess.run(["systemctl", "--user", "daemon-reload"], check=True); subprocess.run(["systemctl", "--user", "enable", "--now", "navigatore.service"], check=True)
-        print(f"Fatto: d'ora in poi parte da solo ({f}).\nPer vedere che cosa dice: journalctl --user -u navigatore")
+        with open(f, "w") as g: g.write((unita or UNITA).format(python=q(sys.executable), file=q(os.path.abspath(file))))
+        subprocess.run(["systemctl", "--user", "daemon-reload"], check=True); subprocess.run(["systemctl", "--user", "enable", "--now", nome + ".service"], check=True)
+        print(f"Fatto: d'ora in poi parte da solo ({f}).\nPer vedere che cosa dice: journalctl --user -u {nome}")
     else:
-        subprocess.run(["systemctl", "--user", "disable", "--now", "navigatore.service"]); os.path.exists(f) and os.unlink(f); subprocess.run(["systemctl", "--user", "daemon-reload"])
-        print(f"Tolto. Accessi e schede restano in {DATI}: per cancellarli, navigatore.py dimentica")
+        subprocess.run(["systemctl", "--user", "disable", "--now", nome + ".service"]); os.path.exists(f) and os.unlink(f); subprocess.run(["systemctl", "--user", "daemon-reload"])
+        print(f"Tolto. Accessi e schede restano in {dati or DATI}: per cancellarli, {nome}.py dimentica")
 def unico():                                    # uno alla volta: due sullo stesso profilo si darebbero noia
     os.makedirs(DATI, mode=0o700, exist_ok=True); f = open(os.path.join(DATI, "in-uso"), "w")
     try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)

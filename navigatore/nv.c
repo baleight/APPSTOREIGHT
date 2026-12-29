@@ -6,10 +6,11 @@
  *   F x y w h ultimo W H JPEG     (numeri a 16 bit, ultimo a 8) un pezzo della pagina, che e' larga W e alta H; con l'ultimo il fotogramma e' intero e si risponde "a"
  *   A campioni            16 bit, stereo, 48000 Hz
  *   T titolo   M avviso   E errore   X Chrome si e' chiuso   C testo copiato   W 0|1 in Chrome si e' entrati con Google
- *   O pronto | manca | no motivo | si cliente segreto gettone cose indirizzo      com'e' andata con g: il permesso di Google per le altre app (consenso.py)
+ *   O pagina indirizzo | pronto | manca | no motivo | si cliente segreto gettone cose indirizzo      com'e' andata con g: il permesso di Google per le altre app (consenso.py)
  *   K 0  oppure  K 1 tipo x y w h     dove si scrive: che cosa ci va e dov'e' il cursore (y = -1: non si sa)    B 0|1 si puo' tornare indietro    G 0|1 la pagina e' a tutto schermo
  * Al PC, una riga per ogni cosa. Le manda l'interfaccia, qui passano e basta; V e v si ripetono a ogni collegamento
- *   V versione W H scuro tinta    a    t g|m|s|x dito x y (giu', muovi, su, lascia perdere)    x testo    c appunti dell'iPad    k tasto    s W H    v 0|1 si vede    o indirizzo    q chiudi    g ? (il PC e' pronto?) oppure g posta,agenda,contatti,youtube
+ *   V versione W H scuro tinta    a    t g|m|s|x dito x y (giu', muovi, su, lascia perdere)    x testo    c appunti dell'iPad    k tasto    s W H    v 0|1 si vede    o indirizzo    q chiudi    p indirizzo (solo se la scheda e' vuota)    u (che pagina e'?)    m motore di ricerca    g ? (il PC e' pronto?) oppure g posta,agenda,contatti,youtube
+ *   dall'app Posta (posta.py, sulla porta 3133, che nv prende da NV_CAVO): w destinatario    f lunghezza nome, e poi f+ base64, a pezzi: un file da allegare
  * Solo per questo programma, dall'interfaccia:  N fotogramma mostrato    z 0|1 silenzio
  * All'interfaccia, sul descrittore 3:  P 0|1 nome del PC    D x y w h ultimo    S 0|1 si sente qualcosa    e, com'arrivano dal PC, T M E X C K B G W O (a capo = \037)
  * GPL-2.0 o successiva */
@@ -57,11 +58,11 @@ static void al_pc(const char *s, size_t n)      /* righe corte: ci stanno sempre
 }
 static void ascolta(void)
 {
-	struct sockaddr_in a = {.sin_family = AF_INET, .sin_port = htons(PORTA)}; int on = 1; const char *d = getenv("NV_PORTA"); t_ascolta = ms();
+	struct sockaddr_in a = {.sin_family = AF_INET, .sin_port = htons(PORTA)}; int on = 1; const char *d = getenv("NV_PORTA"), *c = getenv("NV_CAVO"); t_ascolta = ms();
 	if ((sl = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0)) < 0) return;
 	setsockopt(sl, SOL_SOCKET, SO_REUSEADDR, &on, sizeof on);
 	if (d) { a.sin_port = htons(atoi(d)); a.sin_addr.s_addr = htonl(INADDR_LOOPBACK); }              /* per le prove, sul PC */
-	else { inet_pton(AF_INET, "192.168.7.2", &a.sin_addr); if (setsockopt(sl, SOL_SOCKET, SO_BINDTODEVICE, "usb0", 5)) goto no; }     /* solo dal cavo: dal Wi-Fi non si arriva */
+	else { if (c) a.sin_port = htons(atoi(c)); inet_pton(AF_INET, "192.168.7.2", &a.sin_addr); if (setsockopt(sl, SOL_SOCKET, SO_BINDTODEVICE, "usb0", 5)) goto no; }     /* solo dal cavo: dal Wi-Fi non si arriva */
 	if (!bind(sl, (void *)&a, sizeof a) && !listen(sl, 2)) return;
 no:	close(sl); sl = -1;
 }

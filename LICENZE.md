@@ -17,8 +17,10 @@ MuPDF e di FFmpeg sono anche tra i file delle pagine delle versioni di questo re
 | [FFmpeg 8.1.4](https://ffmpeg.org), solo le parti per H.264, AAC e MP4, senza modifiche | [LGPL-2.1 o successiva](licenze/ffmpeg-lgpl-2.1.txt) | YouTube |
 | [curl 8.24.0](https://curl.se), [OpenSSL 3.5.10](https://www.openssl.org) | [curl](licenze/curl.txt), [Apache-2.0](licenze/openssl.txt) | YouTube |
 | [minimp3](https://github.com/lieff/minimp3) | [CC0](licenze/minimp3.txt) | Musica |
-| libjpeg-turbo 3.2.2, libpng 1.6.59, zlib 1.4 | [IJG e BSD](licenze/libjpeg-turbo.txt), [libpng](licenze/libpng.txt), [zlib](licenze/zlib.txt) | Cornice, Foto, Libri, Navigatore, Video, YouTube |
+| libjpeg-turbo 3.2.2, libpng 1.6.59, zlib 1.4 | [IJG e BSD](licenze/libjpeg-turbo.txt), [libpng](licenze/libpng.txt), [zlib](licenze/zlib.txt) | Cornice, Foto, Libri, Navigatore, Posta, Tema Gleam, Video, YouTube |
 | musl | [MIT](licenze/musl.txt) | tutti i programmi |
+| [GleamOS 1.2.4](https://github.com/Spidermonkey1234/gleam-os), GleamOS Contributors: i colori e quattro sfondi, ridotti | [MIT](licenze/GleamOS-MIT.txt) | Tema Gleam |
+| Icone di GleamOS ([Cutefish](https://github.com/cutefishos/icons), basate su [Colloid](https://github.com/vinceliuice/Colloid-icon-theme)); quelle di Store, Wallpaper e Welcome sono ridisegnate dalla sua immagine | [GPL 3.0](licenze/GleamOS-icone-GPL-3.0.txt), sorgenti in `gleam/icone` | Tema Gleam |
 | [Material Symbols Rounded](https://github.com/google/material-design-icons), Google | [Apache-2.0](licenze/material-symbols.txt) | tutte: i simboli, negli `icona.h` |
 
 ## Servizi su Internet
@@ -34,7 +36,7 @@ Le app usano servizi di altri, con le loro condizioni. A ognuno arriva quello ch
 | Musica | le radio dell'elenco, i siti dei podcast; per cercare i podcast, l'elenco di Apple (iTunes) |
 | Navigatore | i siti che apri, e Google come con qualsiasi Chrome |
 | Notizie | i giornali dell'elenco |
-| Posta | il server della tua casella; con l'account Google, Gmail |
+| Posta | il server della tua casella, dal PC |
 | Wiki | Wikipedia e Wikizionario (CC BY-SA 4.0); le traduzioni sono di [MyMemory](https://mymemory.translated.net) |
 | YouTube | [YouTube](https://www.youtube.com), e Google per i suggerimenti mentre scrivi e, solo se lo accendi, per le iscrizioni del tuo account |
 

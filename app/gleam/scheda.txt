@@ -1,0 +1,7 @@
+nome Tema Gleam
+versione 1.0
+sistema 1.5
+programmi sfondo icone.raw gleam-chiaro.jpg gleam-scuro.jpg gleam-aurora.jpg gleam-patagonia.jpg
+breve L'aspetto di GleamOS su tutto l'iPad
+testo Veste tutto il sistema coi colori di GleamOS: vale in ogni schermata e in ogni app, chiara o scura.\nCi sono i sette accenti di GleamOS, quattro dei suoi sfondi (quello coi nastri di vetro cambia da solo fra chiaro e scuro), le sue icone e i pannelli di vetro sulla Home, sul blocco e nel centro di controllo.\nSi accende e si spegne con un interruttore. Spegnendolo, o togliendo l'app, tornano i colori e lo sfondo di prima.
+simbolo auto_awesome

@@ -1,7 +1,9 @@
 AppStorEight 1
-serie 7
-data 2026-12-28
-icone icone-d4c5236471.png 5901 d4c523647183aa210984512fc905243737f6c3028f65177767bf691056050f6d
+serie 9
+data 2026-12-29
+icone icone-416f1a443e.png 6266 416f1a443ec876c9e0eec2b9b3df17d84ea92435e86a028de8dbef47b80ea6ae
+os 1.6 5defa55dd943d0bf 7661048 e387077634ea01e32a873f933a7fa2a3f98b91aba1620eeada724fb72309f5e1 pacchetti/sistema-1.6.tar.gz
+osnovita Linux e le app si aggiornano da Internet, dall'iPad, e un avviso ti dice quando c'è qualcosa di nuovo. Internet ha le impostazioni, i preferiti e, col PC collegato, Chrome. Note si apre sull'elenco. Le app recenti seguono il dito.
 
 app agenda
 nome Agenda
@@ -55,15 +57,17 @@ testo L'iPad diventa una cornice: le foto scorrono da sole, ogni 5 secondi o fin
 
 app disegno
 nome Disegno
-versione 1.0
+versione 1.1
 api 2
-file pacchetti/disegno-1.0.app
-peso 13034
-sha256 5f52f433ca3d2bc9c003915bce24156751e86cd64e957809a8ee65ec57571268
+sistema 1.5
+file pacchetti/disegno-1.1.app
+peso 18459
+sha256 ac06ccf2dd4ff495239cd8472e87cac4d50727f9ea03533e895b8ff1ab46d29a
 icona 4
 tinta 8
 breve Un foglio bianco e dieci colori
-testo Si disegna col dito: dieci colori, quattro spessori, la gomma e Annulla. I disegni restano nei Documenti come immagini PNG e si possono riprendere più tardi.
+testo Si disegna col dito: dieci colori, quattro spessori, la gomma e Annulla. Si comincia dai disegni già salvati. I disegni restano nei Documenti come immagini PNG e si possono riprendere più tardi.
+novita Si apre sull'elenco dei disegni salvati: toccane uno per continuarlo.
 
 app foto
 nome Foto
@@ -90,6 +94,19 @@ tinta 5
 breve Otto giochi, anche senza Internet
 testo Memoria, Quindici, Campo minato, Quattro in fila, Scacchi, Sudoku, Solitario e 2048. A Quattro in fila e a Scacchi si gioca contro l'iPad. Scacchi e Sudoku hanno tre livelli.
 
+app gleam
+nome Tema Gleam
+versione 1.0
+api 2
+sistema 1.5
+file pacchetti/gleam-1.0.app
+peso 708845
+sha256 02294680b0aec712e6c8ab07cac8d42e7c30b349689dfd1a7a63280b69667d16
+icona 7
+tinta 3
+breve L'aspetto di GleamOS su tutto l'iPad
+testo Veste tutto il sistema coi colori di GleamOS: vale in ogni schermata e in ogni app, chiara o scura.\nCi sono i sette accenti di GleamOS, quattro dei suoi sfondi (quello coi nastri di vetro cambia da solo fra chiaro e scuro), le sue icone e i pannelli di vetro sulla Home, sul blocco e nel centro di controllo.\nSi accende e si spegne con un interruttore. Spegnendolo, o togliendo l'app, tornano i colori e lo sfondo di prima.
+
 app libri
 nome Libri
 versione 1.1
@@ -97,7 +114,7 @@ api 2
 file pacchetti/libri-1.1.app
 peso 3027300
 sha256 41e3a6d238148db094568a77240aa27d18de14007cea5bc0d788ecd0d1cf9340
-icona 7
+icona 8
 tinta 13
 breve Leggi libri, EPUB e PDF
 testo Apre testi, EPUB e PDF, ricorda dove eri arrivato e ha l'indice, la ricerca, tre grandezze per i caratteri e tre colori per la pagina.\nNella Biblioteca trovi i libri gratuiti di Project Gutenberg, anche in italiano. Se c'è l'app Wiki, tenendo il dito su una parola la cerchi nel dizionario.
@@ -110,7 +127,7 @@ api 2
 file pacchetti/mappe-1.1.app
 peso 18396
 sha256 c9c6633ae17e156d8ad6d0b2fcb8295c8adcffe6812a805c654a5c34d6ac68b5
-icona 8
+icona 9
 tinta 18
 breve Le carte stradali di tutto il mondo
 testo Le carte di OpenStreetMap: si spostano con un dito, si ingrandiscono con due, e si cercano città, vie e luoghi. Serve Internet.
@@ -123,7 +140,7 @@ api 2
 file pacchetti/meteo-1.1.app
 peso 16212
 sha256 278391ada6274e85a6b6a9d4b6cc5ee38de25767633b99b02d8f258a5a52b445
-icona 9
+icona 10
 tinta 1
 breve Il tempo di oggi e dei prossimi giorni
 testo Temperatura, pioggia e vento, ora per ora e giorno per giorno, nella città che scegli. I gradi si vedono anche nella Home. I dati sono di open-meteo.com.
@@ -136,7 +153,7 @@ api 2
 file pacchetti/monitor-1.1.app
 peso 11259
 sha256 9137e32246d37d4780922668d3a1eefde7d09d0d504dd3191ad31dff713cdab9
-icona 10
+icona 11
 tinta 22
 breve Processore, memoria e programmi
 testo I grafici di processore, memoria e rete negli ultimi due minuti, e l'elenco dei programmi in funzione, che si possono chiudere.
@@ -149,7 +166,7 @@ api 2
 file pacchetti/musica-1.1.app
 peso 79787
 sha256 0bc5259498dfe889b2e5f2e9a9596482cfb68d1991aaf1ababb0be682538b51c
-icona 11
+icona 12
 tinta 7
 breve Brani MP3, radio e podcast
 testo Suona i brani MP3 copiati dal PC, le radio su Internet e i podcast. Continua mentre usi le altre app e a schermo spento.\nLe radio che mancano si aggiungono nel file radio.txt dei Documenti.
@@ -157,16 +174,17 @@ novita Più sicura: radio e podcast suonano in un programma senza permessi, che 
 
 app navigatore
 nome Navigatore
-versione 1.1
+versione 1.2
 api 2
-file pacchetti/navigatore-1.1.app
-peso 169026
-sha256 883476a088cc38d12ff35b8ea4d88fcafcb382e6cfac9721b090a114dc74596c
-icona 12
+sistema 1.5
+file pacchetti/navigatore-1.2.app
+peso 170875
+sha256 b0cfae1a50107268f7272310bdf3bdcd7cdc4b5a324e845f0fe58f48f7d47543
+icona 13
 tinta 13
-breve Chrome sull'iPad, col tuo account Google
-testo I siti di oggi come sul computer: è Google Chrome, che gira sul tuo PC e si usa dall'iPad con le dita, la tastiera e due dita per ingrandire. Schede, traduzione, PDF e video con l'audio funzionano come lì.\nSe vuoi, accedi al tuo account Google una volta sola: resta aperto in Gmail, YouTube, Drive e Calendar. Senza account funziona lo stesso. Dal sistema 1.3 qui si dà anche il permesso per usare l'account in Posta, Agenda e Contatti.\nServono il cavo USB e un PC con Linux acceso, dove gira il programma navigatore.py: è nel repository di AppStorEight, con le istruzioni. Quando il PC non c'è resta l'app Internet.
-novita Il permesso per usare l'account Google in Posta, Agenda e Contatti: si parte da AppStorEight, alla voce Account (dal sistema 1.3).
+breve Dentro Internet, i siti come sul computer
+testo I siti di oggi come sul computer: è Google Chrome, che gira sul tuo PC e si usa dall'iPad con le dita, la tastiera e due dita per ingrandire. Schede, traduzione, PDF e video con l'audio funzionano come lì.\nSe vuoi, accedi al tuo account Google una volta sola: resta aperto in Gmail, YouTube, Drive e Calendar. Senza account funziona lo stesso. Dal sistema 1.3 qui si dà anche il permesso per usare l'account in Agenda e Contatti.\nServono il cavo USB e un PC con Linux acceso, dove gira il programma navigatore.py: è nel repository di AppStorEight, con le istruzioni. Dal sistema 1.5 non è più un'app a parte: si apre da Internet, che quando il PC non c'è usa da sola il browser dell'iPad.
+novita Unita a Internet: una sola icona, la stessa barra dei preferiti, la stella e le stesse impostazioni.
 
 app notizie
 nome Notizie
@@ -175,7 +193,7 @@ api 2
 file pacchetti/notizie-1.0.app
 peso 17841
 sha256 840c4906de2b847ed49d5169d9064201d753955166b054df7f0c0713adbecc43
-icona 13
+icona 14
 tinta 10
 breve I titoli dei giornali, facili da leggere
 testo I titoli di ANSA, RaiNews, Repubblica e Sky TG24. Gli articoli si aprono puliti, a pagine, come in un libro. I notiziari che mancano si aggiungono nel file notizie.txt dei Documenti.
@@ -187,23 +205,24 @@ api 2
 file pacchetti/pannello-1.0.app
 peso 37614
 sha256 c5fee6abfefeee1e6155c79fa676113cd7f8e9e1a9cbcd41354ab0b0c18e82a6
-icona 14
+icona 15
 tinta 16
 breve Lo stato del PC e i suoi comandi
 testo L'iPad sulla scrivania mostra processore, memoria, dischi e rete del PC, e lo comanda col tocco: volume, musica, spazi di lavoro, programmi, blocco dello schermo.\nSe usi Claude Code, mostra le sue quote e le sue sessioni, e quando chiede un permesso puoi rispondere da qui.\nServono il cavo USB e un PC con Linux, dove gira il programma pannello.py: è nel repository di AppStorEight, con le istruzioni.
 
 app posta
 nome Posta
-versione 1.2
+versione 2.0
 api 2
-file pacchetti/posta-1.2.app
-peso 80186
-sha256 3e61aa5477f4551b6686076736707e64e8cd82d40a05067105d1ec904b2d660e
-icona 15
+sistema 1.5
+file pacchetti/posta-2.0.app
+peso 167295
+sha256 ba97a95e0e4b0c4ca702fe329b624fdb87779eea970659935b8edf0e12c65cea
+icona 16
 tinta 15
 breve Leggi e scrivi le email
-testo Per le caselle che si aprono con una password, con collegamento cifrato (IMAP e SMTP). Le caselle Outlook, Hotmail e Live non vanno, perché Microsoft non accetta più le password. Con iCloud serve una password per le app; con Gmail anche, oppure si collega l'account Google in AppStorEight (dal sistema 1.3), e non serve nessuna password.\nLegge gli allegati, e ogni quarto d'ora guarda se c'è posta nuova, senza suoni.
-novita Legge Gmail con l'account Google collegato in AppStorEight, senza una password a parte (dal sistema 1.3).
+testo È Geary, un programma di posta leggero che gira sul tuo PC e si usa dall'iPad con le dita e la tastiera: conversazioni, cartelle, ricerca, allegati, più account insieme.\nAccount, password e messaggi restano sul PC. Vanno le caselle che si aprono con indirizzo e password (IMAP e SMTP); con Gmail e iCloud serve una password per le app.\nServono il cavo USB e un PC con Linux acceso, con Geary installato e il programma posta.py: è nel repository di AppStorEight, con le istruzioni. Senza il PC la posta non si legge.
+novita Tutta nuova: al posto della vecchia Posta c'è Geary, dal PC. L'account va messo di nuovo.
 
 app terminale
 nome Terminale
@@ -212,7 +231,7 @@ api 2
 file pacchetti/terminale-1.0.app
 peso 15621
 sha256 3c6c84688148501e37c3d06e8f23806f9f5fb67f03b5865670f105405628c3be
-icona 16
+icona 17
 tinta 6
 breve La riga di comando di Linux
 testo Una shell di Linux con la sua tastiera, i colori, tre grandezze per i caratteri e lo storico da scorrere col dito. Qui sei l'amministratore del sistema: un comando sbagliato può fare danni.
@@ -224,7 +243,7 @@ api 2
 file pacchetti/video-1.1.app
 peso 407337
 sha256 c0915008c9e4fc38514c329895a31b7157e6578676af3f31171a945643461c49
-icona 17
+icona 18
 tinta 4
 breve I tuoi video, copiati dal PC
 testo Mostra i video copiati dal PC con archivio.py, che li converte nel formato adatto a questo iPad. Schermo piccolo o intero, pausa, salti avanti e indietro.
@@ -237,7 +256,7 @@ api 2
 file pacchetti/wiki-1.0.app
 peso 19563
 sha256 d1b4a2bb1365285146ff27240e125bf4fcdc96293fba3682663dbf90f2036622
-icona 18
+icona 19
 tinta 2
 breve Wikipedia, dizionario e traduttore
 testo Le voci di Wikipedia in italiano, il dizionario di Wikizionario e un traduttore. Tenendo il dito su una parola, in quasi tutto quello che leggi, la cerchi qui. Serve Internet.
@@ -249,9 +268,9 @@ api 2
 file pacchetti/youtube-2.1.app
 peso 2713079
 sha256 ec1eb688945315f3419fe26d2874b7ec4e1c23f8c123f2c94a13923c39038f68
-icona 19
+icona 20
 tinta 9
 breve Cerca, segui i canali e guarda i video
 testo Funziona da sola col Wi-Fi, senza PC. Consigliati, ricerca coi suggerimenti, canali e playlist, video fino a 480p a tutto schermo o piccoli in un angolo mentre cerchi altro. Con Solo audio continui ad ascoltare anche a schermo spento.\nNon serve nessun account: iscrizioni, cronologia e Guarda più tardi restano sull'iPad, nella cartella YouTube dei Documenti. Quelle che hai già su YouTube si portano qui col file iscrizioni.csv di Google Takeout, messo nei Documenti.\nLe dirette e i video con un limite d'età non si vedono.
 novita Le iscrizioni che hai già su YouTube si portano qui col file iscrizioni.csv di Google Takeout. Le Novità guardano fino a 120 canali: prima, sopra i 40, qualcuno mancava.
-firma sU9C5eNhWYsgKorhrDRsbTn6ZYt9IDu2OcGF67v1E4jVtPk/4V6fsfxsft5F4aNJoVkCveQBGBgVFUMZw7M2CA==
+firma KyB09dlYDJ/zgoVUOpm0hHnOzAvxYSGWX8KvaEoJpY9G+L7s/4S6z1BB0ZdQyxZH8Ua3zh0Hy2i8DCpmaHhDCA==
