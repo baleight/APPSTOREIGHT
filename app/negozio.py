@@ -57,13 +57,14 @@ def png(w, h, m):                               # m: un byte di opacita' per pun
     return b"\x89PNG\r\n\x1a\n"+pezzo(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 4, 0, 0, 0))+pezzo(b"IDAT", zlib.compress(b"".join(b"\0"+bytes(r[y*w*2:(y+1)*w*2]) for y in range(h)), 9))+pezzo(b"IEND", b"")
 def pacchetto(cart, i, s, n):                   # sempre gli stessi byte, se il contenuto e' lo stesso
     f = {"app.txt": (f"app {i}\nnome {s['nome']}\nversione {s['versione']}\napi {n}\nbreve {s['breve']}\n").encode()}; vuole = [i+".mod"]+s.get("programmi", "").split()
+    dati = sorted(os.listdir(f"{QUI}/{i}/{s['dati']}")) if s.get("dati") else []; vuole += dati      # immagini e altri file dell'app, da una sua cartella
     for x in vuole:
         if not os.path.isfile(f"{cart}/{x}"): sys.exit(f"{i}: manca {cart}/{x}: lancia compila.sh")
     if os.path.exists(f"{QUI}/{i}/motore.c"): vuole.append("motore.mod")
     for x in vuole: f[x] = leggi(f"{cart}/{x}")
     b = io.BytesIO()
     with gzip.GzipFile("", "wb", 9, b, mtime=0) as z, tarfile.open(fileobj=z, mode="w", format=tarfile.USTAR_FORMAT) as t:
-        for k in sorted(f): e = tarfile.TarInfo(k); e.size = len(f[k]); e.mode = 0o644 if k.endswith((".txt", ".mod")) else 0o755; t.addfile(e, io.BytesIO(f[k]))
+        for k in sorted(f): e = tarfile.TarInfo(k); e.size = len(f[k]); e.mode = 0o644 if k.endswith((".txt", ".mod")) or k in dati else 0o755; t.addfile(e, io.BytesIO(f[k]))
     return b.getvalue()
 def catalogo(t):                                # testo -> (testa, {id: campi}); None se non c'e' o non e' suo
     t = t[:t.rindex("firma ")] if "\nfirma " in t else t; b = [dict(righe(x)) for x in t.split("\n\n")]

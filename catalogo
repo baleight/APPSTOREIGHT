@@ -1,7 +1,7 @@
 AppStorEight 1
-serie 12
+serie 13
 data 2026-12-30
-icone icone-aae83fed2c.png 6043 aae83fed2c8da203552794343eaef57bb9ba1753b59440d080681e06dc0b6bcc
+icone icone-a8e0f3767e.png 6221 a8e0f3767e751cd028022653ed813f14f05e4371b81d4489521eeaff8ce0ae26
 os 1.7 5defa55dd943d0bf 8239750 5a6f05a5382c254c5c8240fa79ba2261cbec18d88dd1f2e64cbfb5500c25e0ec pacchetti/sistema-1.7.tar.gz
 osnovita L'iPad si muove: le app si aprono dalla loro icona e ci tornano, la Home è a pagine, gli elenchi scorrono e rimbalzano. L'aspetto è uno solo, Gleam, con sfondi e sette accenti. Il logo nuovo. La musica si comanda anche a schermo bloccato. In AppStorEight arriva SpotifEight.
 
@@ -211,6 +211,19 @@ breve Leggi e scrivi le email
 testo È Geary, un programma di posta leggero che gira sul tuo PC e si usa dall'iPad con le dita e la tastiera: conversazioni, cartelle, ricerca, allegati, più account insieme.\nAccount, password e messaggi restano sul PC. Vanno le caselle che si aprono con indirizzo e password (IMAP e SMTP); con Gmail e iCloud serve una password per le app.\nServono il cavo USB e un PC con Linux acceso, con Geary installato e il programma posta.py: è nel repository di AppStorEight, con le istruzioni. Senza il PC la posta non si legge.
 novita Tutta nuova: al posto della vecchia Posta c'è Geary, dal PC. L'account va messo di nuovo.
 
+app sendeight
+nome SendEight
+versione 1.0
+api 2
+sistema 1.2
+file pacchetti/sendeight-1.0.app
+peso 1413247
+sha256 748881ccb65dbff9d50b0ef6ecc047070c7c767a4a82d17c0b048da94dfc86e4
+icona 16
+tinta 14
+breve Scambia file e testi con telefoni e computer sul Wi-Fi
+testo Manda e riceve foto, documenti e testi con chi ha LocalSend, l'app gratuita per iPhone, Android, Windows, Mac e Linux. Passa tutto dal Wi-Fi di casa, cifrato: niente Internet, niente account.\nPer ricevere basta tenere aperta l'app: chi manda vede l'iPad da solo, e tu tocchi Accetta. I file ricevuti restano in memoria finché non li salvi nei Documenti. Quanto ci sta per volta dipende dalla memoria libera: di solito circa 30 MB.\nCompatibile con LocalSend, ma non è fatta né approvata dai suoi autori.
+
 app spotifeight
 nome SpotifEight
 versione 1.0
@@ -219,7 +232,7 @@ sistema 1.7
 file pacchetti/spotifeight-1.0.app
 peso 2732462
 sha256 f2ddaa53cd76ee99e138db30d41e3462e1a38bae13588c32aa06c1e4668f278d
-icona 16
+icona 17
 tinta 4
 breve La musica di YouTube Music, con la coda, la radio e i testi
 testo Funziona da sola col Wi-Fi, senza PC e senza account. Consigli, classifiche, nuove uscite e generi; ricerca di brani, album, artisti e playlist; radio da qualunque brano; testi che scorrono a tempo. Si ascolta anche a schermo spento, coi comandi sulla schermata di blocco e nel centro di controllo, e con un timer per addormentarsi.\nPreferiti, playlist, artisti seguiti e cronologia restano sull'iPad, nella cartella SpotifEight dei Documenti.\nI testi vengono da LRCLIB, che riceve titolo e artista del brano; le parti senza musica si saltano coi dati di SponsorBlock, che non sa quale video è. Si spengono tutti e due dalle Opzioni.
@@ -231,7 +244,7 @@ api 2
 file pacchetti/terminale-1.0.app
 peso 15621
 sha256 3c6c84688148501e37c3d06e8f23806f9f5fb67f03b5865670f105405628c3be
-icona 17
+icona 18
 tinta 6
 breve La riga di comando di Linux
 testo Una shell di Linux con la sua tastiera, i colori, tre grandezze per i caratteri e lo storico da scorrere col dito. Qui sei l'amministratore del sistema: un comando sbagliato può fare danni.
@@ -243,7 +256,7 @@ api 2
 file pacchetti/video-1.1.app
 peso 407337
 sha256 c0915008c9e4fc38514c329895a31b7157e6578676af3f31171a945643461c49
-icona 18
+icona 19
 tinta 4
 breve I tuoi video, copiati dal PC
 testo Mostra i video copiati dal PC con archivio.py, che li converte nel formato adatto a questo iPad. Schermo piccolo o intero, pausa, salti avanti e indietro.
@@ -256,7 +269,7 @@ api 2
 file pacchetti/wiki-1.0.app
 peso 19563
 sha256 d1b4a2bb1365285146ff27240e125bf4fcdc96293fba3682663dbf90f2036622
-icona 19
+icona 20
 tinta 2
 breve Wikipedia, dizionario e traduttore
 testo Le voci di Wikipedia in italiano, il dizionario di Wikizionario e un traduttore. Tenendo il dito su una parola, in quasi tutto quello che leggi, la cerchi qui. Serve Internet.
@@ -268,9 +281,9 @@ api 2
 file pacchetti/youtube-2.2.app
 peso 2722889
 sha256 e42ae6d58768e83b7c3c2ce90a7d395fd3712a89b7b7aafcd7f619ceb432d9e5
-icona 20
+icona 21
 tinta 9
 breve Cerca, segui i canali e guarda i video
 testo Funziona da sola col Wi-Fi, senza PC. Consigliati, ricerca coi suggerimenti, canali e playlist, video fino a 480p a tutto schermo o piccoli in un angolo mentre cerchi altro. Con Solo audio continui ad ascoltare anche a schermo spento.\nNon serve nessun account: iscrizioni, cronologia e Guarda più tardi restano sull'iPad, nella cartella YouTube dei Documenti. Quelle che hai già su YouTube si portano qui col file iscrizioni.csv di Google Takeout, messo nei Documenti.\nLe dirette e i video con un limite d'età non si vedono.
 novita Un solo programma per YouTube e SpotifEight: con tutte e due le app sull'iPad occupa posto una volta sola.
-firma PoY96UvEEKvilQamyUelfOkufCicOWEIHozJ0WRvnlSqaodWjsJymZU3dhB8oGzcH92gP4A2RT3D731BtGu+CQ==
+firma PXimE6vnexg/Gg7HFRl2j90fqixmQS8NQ3qxsCxMX58iilSSSZHZim9hWUVI0yFtT4xdpQWDTd5XB9xvIOUbBQ==

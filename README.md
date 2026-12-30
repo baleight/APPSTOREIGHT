@@ -1,6 +1,6 @@
 # AppStorEight
 
-Lo store di [Linux per iPad 1](https://github.com/baleight/PadEightOS): 21 app da aggiungere al sistema. L'iPad le scarica da qui.
+Lo store di [Linux per iPad 1](https://github.com/baleight/PadEightOS): 22 app da aggiungere al sistema. L'iPad le scarica da qui.
 
 | Tutte installate | Lo store | YouTube |
 |---|---|---|
@@ -41,18 +41,21 @@ Senza Wi-Fi, col cavo e Linux acceso, dal PC: `python3 -I app/negozio.py install
 | Notizie | i titoli dei giornali e gli articoli, puliti | Wi-Fi |
 | Pannello | sulla scrivania: lo stato del PC, i suoi comandi, le sessioni e i permessi di Claude Code | il cavo e un PC con Linux: vedi [`pannello/`](pannello/) |
 | Posta | Geary, un programma di posta leggero che gira sul PC e si usa dall'iPad (IMAP e SMTP; Outlook e Hotmail di solito no) | il cavo e un PC con Linux: vedi [`navigatore/`](navigatore/#la-posta-geary) |
+| SendEight | manda e riceve file e testi con chi ha [LocalSend](https://localsend.org) (iPhone, Android, Windows, Mac, Linux), cifrati e senza passare da Internet; di solito circa 30 MB per volta | Wi-Fi, la stessa rete |
 | SpotifEight | la musica di YouTube Music: consigli, classifiche, ricerca, album e artisti, coda, radio e testi a tempo, anche a schermo spento; preferiti e playlist restano sull'iPad, senza account | Wi-Fi |
 | Terminale | la riga di comando di Linux | |
 | Video | i video copiati e convertiti dal PC | il PC, una volta |
 | Wiki | Wikipedia, dizionario e traduttore, in italiano | Wi-Fi |
 | YouTube | cerca e guarda i video, anche solo audio e a schermo spento; iscrizioni, cronologia e video salvati restano sull'iPad, senza account | Wi-Fi |
 
-**Che cosa è stato provato.** Tutte sono provate sul PC con prove automatiche e su un iPad 1 da 64 GB, SpotifEight compresa, quasi sempre con tocchi simulati. **Mai provati**: Posta con una
+**Che cosa è stato provato.** Tutte sono provate sul PC con prove automatiche e su un iPad 1 da 64 GB, SpotifEight compresa, quasi sempre con tocchi simulati. **Mai provati**: SendEight con un telefono, e l'invio dall'iPad (provati: ricevere sull'iPad, da un PC con LocalSend; il resto solo sul PC); Posta con una
 casella vera (solo con un server di prova), l'account Google in qualunque app (solo con un Google finto) e l'audio di YouTube e del Navigatore ascoltato da una persona. Per le app che
 usano il PC: [Pannello](pannello/README.md#che-cosa-è-stato-provato), [Navigatore](navigatore/README.md#che-cosa-è-stato-provato).
 
 ## Sicurezza
 
+- **SendEight è l'unica app che apre una porta sul Wi-Fi** (la 53317): solo mentre è sullo schermo, con Ricevi acceso. Uscendo si chiude. Niente arriva senza il tuo Accetta, tranne i
+  testi brevi, che si vedono e basta. Chi parla con la rete gira in una gabbia: non legge i tuoi file e non raggiunge gli altri servizi dell'iPad.
 - **Che cosa si installa.** Il catalogo è firmato (Ed25519). L'iPad ha la chiave pubblica e accetta solo un catalogo firmato, mai uno più vecchio di quello
   che conosce, e solo pacchetti con l'impronta scritta lì dentro.
 - **File e pagine che arrivano da fuori.** I programmi che li aprono (messaggi, foto, video, libri, musica, mappe) girano in una gabbia, con un utente loro
@@ -107,7 +110,7 @@ APP = {APP_HEAD("ciao", "Ciao"), .home = B_CIAO, .ord = 300, .scr = {S_CIAO}, .h
   [README dell'interfaccia](https://github.com/baleight/PadEightOS/blob/main/sorgenti/desktop/README.md).
 - I bottoni si numerano da `B_APP`, le schermate da `S_APP`. Se la tua app deve convivere con altre nuove, parti da un numero lontano dalle loro.
 - `motore.c`, se c'è, è la parte che va su Internet: gira nel processo del browser, che ha già curl e i certificati (`browser/app.h`).
-- `programmi NOME` nella scheda aggiunge un programma a parte, come `foto/` o `musica/`.
+- `programmi NOME` nella scheda aggiunge un programma a parte, come `foto/` o `musica/`; `dati CARTELLA` mette nel pacchetto i file di una cartella dell'app.
 - `sistema 1.1` nella scheda dice da quale versione del sistema in poi l'app funziona: su un iPad più indietro lo store lo spiega, invece di installarla.
 - Un'app che si blocca più volte viene fermata dal sistema, che per il resto continua a funzionare.
 
@@ -117,7 +120,7 @@ Servono i sorgenti del sistema: metti le due cartelle una accanto all'altra e pr
 [README dei sorgenti](https://github.com/baleight/PadEightOS/blob/main/sorgenti/README.md).
 
 ```sh
-sh foto/build.sh && sh musica/build.sh && sh video/build.sh && sh cornice/build.sh      # i programmi a parte
+sh foto/build.sh && sh musica/build.sh && sh video/build.sh && sh cornice/build.sh && sh sendeight/build.sh      # i programmi a parte
 bash pdf/mupdf.sh && sh pdf/build.sh                              # quello per i PDF, con MuPDF
 bash youtube/ffmpeg.sh && sh youtube/build.sh                     # quello per YouTube e SpotifEight, con FFmpeg
 sh navigatore/build.sh                                            # e quello per il Navigatore

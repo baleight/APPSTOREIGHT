@@ -23,6 +23,7 @@ for i in "$@"; do for p in $(sed -n 's/^programmi //p' "$QUI/$i/scheda.txt"); do
     [ -n "$f" ] || { echo "$i: manca il programma $p: lancia $s/build.sh" >&2; exit 1; }
     v="$(find "$QUI/../$s" -name '*.[ch]' ! -name '*_prova.c' -newer "$f" -printf '%f ')"; [ -z "$v" ] || { echo "$i: $p e' piu' vecchio di $v: rilancia $s/build.sh" >&2; exit 1; }
     install -m755 "$f" "$O/app/$i/$p"; done; done
+for i in "$@"; do d="$(sed -n 's/^dati //p' "$QUI/$i/scheda.txt")"; [ -z "$d" ] || install -m644 "$QUI/$i/$d"/* "$O/app/$i/"; done        # dati CARTELLA: i file che l'app si porta dietro
 # le icone le disegna il codice delle app: si fanno girare qui sul PC
 H=(gcc -m32 -O1 -static -fno-pic -no-pie -fno-builtin "${C[@]}" -DUI_TEST -DAPPDIR="\"$T/app\"" -DRUNDIR="\"$T/run\"" -DFBDEV="\"$T/fb\""); mkdir "$T/run"
 python3 -I "$M" sistema "$T/gen" "${H[@]}" >/dev/null; "${H[@]}" -I"$T/gen" -o "$T/ipadui" "$S/desktop/ipadui.c"

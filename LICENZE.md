@@ -15,7 +15,7 @@ MuPDF e di FFmpeg sono anche tra i file delle pagine delle versioni di questo re
 | [MuPDF 1.28.7](https://mupdf.com), Artifex Software | [AGPL-3.0](licenze/mupdf-agpl-3.0.txt) | Libri |
 | Le librerie dentro MuPDF | [ognuna la sua](licenze/mupdf-librerie.txt) | Libri |
 | [FFmpeg 8.1.4](https://ffmpeg.org), solo le parti per H.264, AAC e MP4, senza modifiche | [LGPL-2.1 o successiva](licenze/ffmpeg-lgpl-2.1.txt) | YouTube, SpotifEight |
-| [curl 8.24.0](https://curl.se), [OpenSSL 3.5.10](https://www.openssl.org) | [curl](licenze/curl.txt), [Apache-2.0](licenze/openssl.txt) | YouTube, SpotifEight |
+| [curl 8.24.0](https://curl.se), [OpenSSL 3.5.10](https://www.openssl.org) | [curl](licenze/curl.txt), [Apache-2.0](licenze/openssl.txt) | YouTube, SpotifEight; SendEight solo OpenSSL |
 | [minimp3](https://github.com/lieff/minimp3) | [CC0](licenze/minimp3.txt) | Musica |
 | libjpeg-turbo 3.2.2, libpng 1.6.59, zlib 1.4 | [IJG e BSD](licenze/libjpeg-turbo.txt), [libpng](licenze/libpng.txt), [zlib](licenze/zlib.txt) | Cornice, Foto, Libri, Navigatore, Posta, SpotifEight, Video, YouTube |
 | musl | [MIT](licenze/musl.txt) | tutti i programmi |
@@ -23,6 +23,8 @@ MuPDF e di FFmpeg sono anche tra i file delle pagine delle versioni di questo re
 
 SpotifEight prende da [ytui-music](https://github.com/sudipghimire533/ytui-music) (GPL-2.0) l'idea di dividere chi cerca, chi suona e l'interfaccia, e da
 [SimpMusic](https://github.com/maxrave-dev/SimpMusic) alcune idee delle schermate. Non contiene codice, icone o immagini di nessuno dei due, e non ha legami con loro né con Spotify.
+
+SendEight parla il [protocollo di LocalSend](https://github.com/localsend/protocol), riscritto in C da zero: non contiene codice né immagini di LocalSend, e non ha legami coi suoi autori.
 
 ## Servizi su Internet
 
@@ -38,6 +40,7 @@ Le app usano servizi di altri, con le loro condizioni. A ognuno arriva quello ch
 | Navigatore | i siti che apri, e Google come con qualsiasi Chrome |
 | Notizie | i giornali dell'elenco |
 | Posta | il server della tua casella, dal PC |
+| SendEight | nessuno su Internet: solo i dispositivi sulla tua rete |
 | SpotifEight | [YouTube Music](https://music.youtube.com) per tutto quello che cerchi e ascolti; [LRCLIB](https://lrclib.net) per i testi, che riceve titolo e artista quando apri Testo; [SponsorBlock](https://sponsor.ajay.app) (dati CC BY-NC-SA 4.0) per le parti senza musica, che riceve solo le prime quattro lettere dell'impronta del video. Gli ultimi due si spengono in Opzioni |
 | Wiki | Wikipedia e Wikizionario (CC BY-SA 4.0); le traduzioni sono di [MyMemory](https://mymemory.translated.net) |
 | YouTube | [YouTube](https://www.youtube.com), e Google per i suggerimenti mentre scrivi e, solo se lo accendi, per le iscrizioni del tuo account |

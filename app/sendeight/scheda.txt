@@ -1,0 +1,7 @@
+nome SendEight
+versione 1.0
+sistema 1.2
+programmi se
+breve Scambia file e testi con telefoni e computer sul Wi-Fi
+testo Manda e riceve foto, documenti e testi con chi ha LocalSend, l'app gratuita per iPhone, Android, Windows, Mac e Linux. Passa tutto dal Wi-Fi di casa, cifrato: niente Internet, niente account.\nPer ricevere basta tenere aperta l'app: chi manda vede l'iPad da solo, e tu tocchi Accetta. I file ricevuti restano in memoria finché non li salvi nei Documenti. Quanto ci sta per volta dipende dalla memoria libera: di solito circa 30 MB.\nCompatibile con LocalSend, ma non è fatta né approvata dai suoi autori.
+simbolo swap_horiz
