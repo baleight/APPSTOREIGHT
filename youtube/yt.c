@@ -2,6 +2,8 @@
  *   yt guarda ID ALTEZZA DA         un filmato di YouTube: qualita' (480, 360...; 0 = automatica), istante da cui cominciare (ms)
  *   yt guarda FILE [FILE AUDIO]     un filmato dal disco (per le prove, e per i file MP4)
  *   yt servizio                     ricerche, canali, dettagli, novita' e miniature: elenco.h
+ *   yt ascolta ID DA                solo l'audio di un filmato, senza schermo: gli stessi comandi ed eventi di guarda
+ *   yt brani                        il lato musicale: scaffali, ricerca, album, radio, testi e copertine: musica.h
  *   yt flussi ID                    solo gli indirizzi, per capire che cosa non va
  * GPL-2.0 o successiva; FFmpeg (LGPL-2.1), curl e OpenSSL sono collegati dentro. */
 #include <poll.h>
@@ -91,6 +93,16 @@ int main(int argc, char **argv)
         const char *n = getenv("YT_MINI"); int f = n ? open(n, O_RDWR | O_CREAT | O_CLOEXEC, 0600) : -1; size_t q = N_MINI * MINI_W * MINI_H * 4;
         if (f < 0 || ftruncate(f, q) || (mini = mmap(0, q, PROT_READ | PROT_WRITE, MAP_SHARED, f, 0)) == MAP_FAILED) return 1;
         close(f); servizio(); return 0;
+    }
+    if (argc == 2 && !strcmp(argv[1], "brani")) {
+        const char *n = getenv("YT_MINI"); int f = n ? open(n, O_RDWR | O_CREAT | O_CLOEXEC, 0600) : -1; size_t q = (N_QUAD * QUAD * QUAD + GRANDE * GRANDE) * 4;
+        if (f < 0 || ftruncate(f, q) || (mini = mmap(0, q, PROT_READ | PROT_WRITE, MAP_SHARED, f, 0)) == MAP_FAILED) return 1;
+        close(f); brani = 1; passo = alta = QUAD; passo_q = QUAD * QUAD; caselle = N_QUAD; servizio(); return 0;
+    }
+    if (argc >= 3 && !strcmp(argv[1], "ascolta")) {
+        if (!(au.fifo = malloc(AU_FIFO * 4)) || !id_buono(argv[2])) return 2;
+        solo_audio = cm.solo = 1; comandi(0); cm.solo = 1; r = da_youtube(argv[2], argc > 3 ? atoll(argv[3]) * 1000 : 0);
+        fflush(0); _exit(r);
     }
     if (argc >= 3 && !strcmp(argv[1], "guarda")) {
         if (schermo() || !(au.fifo = malloc(AU_FIFO * 4))) return 1;

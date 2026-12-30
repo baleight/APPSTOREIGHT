@@ -1,9 +1,9 @@
 AppStorEight 1
-serie 9
-data 2026-12-29
-icone icone-416f1a443e.png 6266 416f1a443ec876c9e0eec2b9b3df17d84ea92435e86a028de8dbef47b80ea6ae
-os 1.6 5defa55dd943d0bf 7661048 e387077634ea01e32a873f933a7fa2a3f98b91aba1620eeada724fb72309f5e1 pacchetti/sistema-1.6.tar.gz
-osnovita Linux e le app si aggiornano da Internet, dall'iPad, e un avviso ti dice quando c'è qualcosa di nuovo. Internet ha le impostazioni, i preferiti e, col PC collegato, Chrome. Note si apre sull'elenco. Le app recenti seguono il dito.
+serie 12
+data 2026-12-30
+icone icone-aae83fed2c.png 6043 aae83fed2c8da203552794343eaef57bb9ba1753b59440d080681e06dc0b6bcc
+os 1.7 5defa55dd943d0bf 8239750 5a6f05a5382c254c5c8240fa79ba2261cbec18d88dd1f2e64cbfb5500c25e0ec pacchetti/sistema-1.7.tar.gz
+osnovita L'iPad si muove: le app si aprono dalla loro icona e ci tornano, la Home è a pagine, gli elenchi scorrono e rimbalzano. L'aspetto è uno solo, Gleam, con sfondi e sette accenti. Il logo nuovo. La musica si comanda anche a schermo bloccato. In AppStorEight arriva SpotifEight.
 
 app agenda
 nome Agenda
@@ -94,19 +94,6 @@ tinta 5
 breve Otto giochi, anche senza Internet
 testo Memoria, Quindici, Campo minato, Quattro in fila, Scacchi, Sudoku, Solitario e 2048. A Quattro in fila e a Scacchi si gioca contro l'iPad. Scacchi e Sudoku hanno tre livelli.
 
-app gleam
-nome Tema Gleam
-versione 1.0
-api 2
-sistema 1.5
-file pacchetti/gleam-1.0.app
-peso 708845
-sha256 02294680b0aec712e6c8ab07cac8d42e7c30b349689dfd1a7a63280b69667d16
-icona 7
-tinta 3
-breve L'aspetto di GleamOS su tutto l'iPad
-testo Veste tutto il sistema coi colori di GleamOS: vale in ogni schermata e in ogni app, chiara o scura.\nCi sono i sette accenti di GleamOS, quattro dei suoi sfondi (quello coi nastri di vetro cambia da solo fra chiaro e scuro), le sue icone e i pannelli di vetro sulla Home, sul blocco e nel centro di controllo.\nSi accende e si spegne con un interruttore. Spegnendolo, o togliendo l'app, tornano i colori e lo sfondo di prima.
-
 app libri
 nome Libri
 versione 1.1
@@ -114,7 +101,7 @@ api 2
 file pacchetti/libri-1.1.app
 peso 3027300
 sha256 41e3a6d238148db094568a77240aa27d18de14007cea5bc0d788ecd0d1cf9340
-icona 8
+icona 7
 tinta 13
 breve Leggi libri, EPUB e PDF
 testo Apre testi, EPUB e PDF, ricorda dove eri arrivato e ha l'indice, la ricerca, tre grandezze per i caratteri e tre colori per la pagina.\nNella Biblioteca trovi i libri gratuiti di Project Gutenberg, anche in italiano. Se c'è l'app Wiki, tenendo il dito su una parola la cerchi nel dizionario.
@@ -127,7 +114,7 @@ api 2
 file pacchetti/mappe-1.1.app
 peso 18396
 sha256 c9c6633ae17e156d8ad6d0b2fcb8295c8adcffe6812a805c654a5c34d6ac68b5
-icona 9
+icona 8
 tinta 18
 breve Le carte stradali di tutto il mondo
 testo Le carte di OpenStreetMap: si spostano con un dito, si ingrandiscono con due, e si cercano città, vie e luoghi. Serve Internet.
@@ -140,7 +127,7 @@ api 2
 file pacchetti/meteo-1.1.app
 peso 16212
 sha256 278391ada6274e85a6b6a9d4b6cc5ee38de25767633b99b02d8f258a5a52b445
-icona 10
+icona 9
 tinta 1
 breve Il tempo di oggi e dei prossimi giorni
 testo Temperatura, pioggia e vento, ora per ora e giorno per giorno, nella città che scegli. I gradi si vedono anche nella Home. I dati sono di open-meteo.com.
@@ -153,7 +140,7 @@ api 2
 file pacchetti/monitor-1.1.app
 peso 11259
 sha256 9137e32246d37d4780922668d3a1eefde7d09d0d504dd3191ad31dff713cdab9
-icona 11
+icona 10
 tinta 22
 breve Processore, memoria e programmi
 testo I grafici di processore, memoria e rete negli ultimi due minuti, e l'elenco dei programmi in funzione, che si possono chiudere.
@@ -166,7 +153,7 @@ api 2
 file pacchetti/musica-1.1.app
 peso 79787
 sha256 0bc5259498dfe889b2e5f2e9a9596482cfb68d1991aaf1ababb0be682538b51c
-icona 12
+icona 11
 tinta 7
 breve Brani MP3, radio e podcast
 testo Suona i brani MP3 copiati dal PC, le radio su Internet e i podcast. Continua mentre usi le altre app e a schermo spento.\nLe radio che mancano si aggiungono nel file radio.txt dei Documenti.
@@ -180,7 +167,7 @@ sistema 1.5
 file pacchetti/navigatore-1.2.app
 peso 170875
 sha256 b0cfae1a50107268f7272310bdf3bdcd7cdc4b5a324e845f0fe58f48f7d47543
-icona 13
+icona 12
 tinta 13
 breve Dentro Internet, i siti come sul computer
 testo I siti di oggi come sul computer: è Google Chrome, che gira sul tuo PC e si usa dall'iPad con le dita, la tastiera e due dita per ingrandire. Schede, traduzione, PDF e video con l'audio funzionano come lì.\nSe vuoi, accedi al tuo account Google una volta sola: resta aperto in Gmail, YouTube, Drive e Calendar. Senza account funziona lo stesso. Dal sistema 1.3 qui si dà anche il permesso per usare l'account in Agenda e Contatti.\nServono il cavo USB e un PC con Linux acceso, dove gira il programma navigatore.py: è nel repository di AppStorEight, con le istruzioni. Dal sistema 1.5 non è più un'app a parte: si apre da Internet, che quando il PC non c'è usa da sola il browser dell'iPad.
@@ -193,7 +180,7 @@ api 2
 file pacchetti/notizie-1.0.app
 peso 17841
 sha256 840c4906de2b847ed49d5169d9064201d753955166b054df7f0c0713adbecc43
-icona 14
+icona 13
 tinta 10
 breve I titoli dei giornali, facili da leggere
 testo I titoli di ANSA, RaiNews, Repubblica e Sky TG24. Gli articoli si aprono puliti, a pagine, come in un libro. I notiziari che mancano si aggiungono nel file notizie.txt dei Documenti.
@@ -205,7 +192,7 @@ api 2
 file pacchetti/pannello-1.0.app
 peso 37614
 sha256 c5fee6abfefeee1e6155c79fa676113cd7f8e9e1a9cbcd41354ab0b0c18e82a6
-icona 15
+icona 14
 tinta 16
 breve Lo stato del PC e i suoi comandi
 testo L'iPad sulla scrivania mostra processore, memoria, dischi e rete del PC, e lo comanda col tocco: volume, musica, spazi di lavoro, programmi, blocco dello schermo.\nSe usi Claude Code, mostra le sue quote e le sue sessioni, e quando chiede un permesso puoi rispondere da qui.\nServono il cavo USB e un PC con Linux, dove gira il programma pannello.py: è nel repository di AppStorEight, con le istruzioni.
@@ -218,11 +205,24 @@ sistema 1.5
 file pacchetti/posta-2.0.app
 peso 167295
 sha256 ba97a95e0e4b0c4ca702fe329b624fdb87779eea970659935b8edf0e12c65cea
-icona 16
+icona 15
 tinta 15
 breve Leggi e scrivi le email
 testo È Geary, un programma di posta leggero che gira sul tuo PC e si usa dall'iPad con le dita e la tastiera: conversazioni, cartelle, ricerca, allegati, più account insieme.\nAccount, password e messaggi restano sul PC. Vanno le caselle che si aprono con indirizzo e password (IMAP e SMTP); con Gmail e iCloud serve una password per le app.\nServono il cavo USB e un PC con Linux acceso, con Geary installato e il programma posta.py: è nel repository di AppStorEight, con le istruzioni. Senza il PC la posta non si legge.
 novita Tutta nuova: al posto della vecchia Posta c'è Geary, dal PC. L'account va messo di nuovo.
+
+app spotifeight
+nome SpotifEight
+versione 1.0
+api 2
+sistema 1.7
+file pacchetti/spotifeight-1.0.app
+peso 2732462
+sha256 f2ddaa53cd76ee99e138db30d41e3462e1a38bae13588c32aa06c1e4668f278d
+icona 16
+tinta 4
+breve La musica di YouTube Music, con la coda, la radio e i testi
+testo Funziona da sola col Wi-Fi, senza PC e senza account. Consigli, classifiche, nuove uscite e generi; ricerca di brani, album, artisti e playlist; radio da qualunque brano; testi che scorrono a tempo. Si ascolta anche a schermo spento, coi comandi sulla schermata di blocco e nel centro di controllo, e con un timer per addormentarsi.\nPreferiti, playlist, artisti seguiti e cronologia restano sull'iPad, nella cartella SpotifEight dei Documenti.\nI testi vengono da LRCLIB, che riceve titolo e artista del brano; le parti senza musica si saltano coi dati di SponsorBlock, che non sa quale video è. Si spengono tutti e due dalle Opzioni.
 
 app terminale
 nome Terminale
@@ -263,14 +263,14 @@ testo Le voci di Wikipedia in italiano, il dizionario di Wikizionario e un tradu
 
 app youtube
 nome YouTube
-versione 2.1
+versione 2.2
 api 2
-file pacchetti/youtube-2.1.app
-peso 2713079
-sha256 ec1eb688945315f3419fe26d2874b7ec4e1c23f8c123f2c94a13923c39038f68
+file pacchetti/youtube-2.2.app
+peso 2722889
+sha256 e42ae6d58768e83b7c3c2ce90a7d395fd3712a89b7b7aafcd7f619ceb432d9e5
 icona 20
 tinta 9
 breve Cerca, segui i canali e guarda i video
 testo Funziona da sola col Wi-Fi, senza PC. Consigliati, ricerca coi suggerimenti, canali e playlist, video fino a 480p a tutto schermo o piccoli in un angolo mentre cerchi altro. Con Solo audio continui ad ascoltare anche a schermo spento.\nNon serve nessun account: iscrizioni, cronologia e Guarda più tardi restano sull'iPad, nella cartella YouTube dei Documenti. Quelle che hai già su YouTube si portano qui col file iscrizioni.csv di Google Takeout, messo nei Documenti.\nLe dirette e i video con un limite d'età non si vedono.
-novita Le iscrizioni che hai già su YouTube si portano qui col file iscrizioni.csv di Google Takeout. Le Novità guardano fino a 120 canali: prima, sopra i 40, qualcuno mancava.
-firma KyB09dlYDJ/zgoVUOpm0hHnOzAvxYSGWX8KvaEoJpY9G+L7s/4S6z1BB0ZdQyxZH8Ua3zh0Hy2i8DCpmaHhDCA==
+novita Un solo programma per YouTube e SpotifEight: con tutte e due le app sull'iPad occupa posto una volta sola.
+firma PoY96UvEEKvilQamyUelfOkufCicOWEIHozJ0WRvnlSqaodWjsJymZU3dhB8oGzcH92gP4A2RT3D731BtGu+CQ==

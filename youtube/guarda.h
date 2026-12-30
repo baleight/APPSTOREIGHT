@@ -32,7 +32,7 @@ static void comando(char *s)
     case 'G': cm.vai = atoll(s + 1); cm.salta = 0; break;
     case 'A': cm.audio = atoi(s + 1) != 0; break;
     case 'K': cm.scelta = atoi(s + 1); break;
-    case 'V': cm.solo = atoi(s + 1) != 0; break;
+    case 'V': cm.solo = solo_audio || atoi(s + 1) != 0; break;
     case 'O':
         if (sscanf(s + 1, "%d %d %d %d %d %d", v, v + 1, v + 2, v + 3, v + 4, v + 5) == 6 && v[0] > 0 && v[1] > 0 && v[0] <= 1024 && v[1] <= 1024 && v[0] * v[1] <= AREA &&
             v[2] >= 0 && v[3] >= 0 && v[4] >= 32 && v[5] >= 32 && v[2] + v[4] <= v[0] && v[3] + v[5] <= v[1]) { W = v[0]; H = v[1]; rx = v[2]; ry = v[3]; rw = v[4]; rh = v[5]; cm.pagina = 1; }
@@ -188,7 +188,8 @@ static void mostra(AVFrame *f)
 }
 static void nuova_pagina(void)
 {
-    cm.pagina = 0; memset(px, 0, AREA * 4); memset(sc_per, 0, sizeof sc_per); ev("W %d %d\n", W, H);
+    cm.pagina = 0; if (!px) return;             /* "yt ascolta": uno schermo non c'e' */
+    memset(px, 0, AREA * 4); memset(sc_per, 0, sizeof sc_per); ev("W %d %d\n", W, H);
     if (ultimo) mostra(ultimo); else ev("D 0 0 %d %d\n", W, H);
 }
 

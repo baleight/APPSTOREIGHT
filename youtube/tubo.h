@@ -2,8 +2,8 @@
  * indirizzi dei filmati gia' pronti: niente cifre da risolvere. Se YouTube cambia qualcosa, quasi sempre basta aggiornare la tabella CL. */
 #include "json.h"
 struct cliente { int n; const char *nome, *ver, *agente, *altro; };
-enum { C_PROD, C_PROD1, C_VISION, C_VR, C_N_ };           /* nell'ordine in cui si provano per i filmati */
-static const struct cliente CL[C_N_] = {
+enum { C_PROD, C_PROD1, C_VISION, C_VR, C_N_, C_MUSICA = C_N_ };           /* nell'ordine in cui si provano per i filmati; l'ultimo e' YouTube Music, solo per gli elenchi (musica.h) */
+static const struct cliente CL[C_N_ + 1] = {
     {92, "IOS_PRODUCER", "0.147.945", "com.google.ios.youtubeproducer/0.147.945 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)",
      "\"deviceMake\":\"Apple\",\"deviceModel\":\"iPhone16,2\",\"osName\":\"iPhone\",\"osVersion\":\"18.3.2.22D82\""},
     {92, "IOS_PRODUCER", "0.100.0", "com.google.ios.youtubeproducer/0.100.0 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)",       /* cosi' vecchio da' solo il 360p con l'audio dentro */
@@ -12,6 +12,7 @@ static const struct cliente CL[C_N_] = {
      "\"deviceMake\":\"Apple\",\"deviceModel\":\"RealityDevice17,1\",\"osName\":\"visionOS\",\"osVersion\":\"26.5.23O471\""},
     {28, "ANDROID_VR", "1.65.10", "com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip",
      "\"deviceMake\":\"Oculus\",\"deviceModel\":\"Quest 3\",\"androidSdkVersion\":32,\"osName\":\"Android\",\"osVersion\":\"12L\""},
+    {67, "WEB_REMIX", "1.20261201.01.00", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36", "\"platform\":\"DESKTOP\""},
 };
 static char visitatore[600];                    /* lo da' YouTube con la prima risposta, e lo si ripete: resta in memoria e basta */
 
@@ -26,11 +27,12 @@ static void js_scrivi(char *o, int max, const char *s)          /* un testo fra 
 static struct curl_slist *tubo_prepara(CURL *c, int cl, const char *cosa, const char *corpo, struct risposta *r)
 {
     static char b[8000], u[300], t[80]; const struct cliente *k = &CL[cl]; const char *base = getenv("YT_SERVER"); struct curl_slist *h = 0;
-    snprintf(u, sizeof u, "%s/youtubei/v1/%s?prettyPrint=false", base ? base : "https://www.youtube.com", cosa);
+    snprintf(u, sizeof u, "%s/youtubei/v1/%s?prettyPrint=false", base ? base : cl == C_MUSICA ? "https://music.youtube.com" : "https://www.youtube.com", cosa);
     if (snprintf(b, sizeof b, "{\"context\":{\"client\":{\"clientName\":\"%s\",\"clientVersion\":\"%s\",%s,\"hl\":\"it\",\"gl\":\"IT\",\"userAgent\":\"%s\"%s%s%s}},%s}", k->nome, k->ver, k->altro, k->agente,
         *visitatore ? ",\"visitorData\":\"" : "", visitatore, *visitatore ? "\"" : "", corpo) >= (int)sizeof b) return 0;
     h = curl_slist_append(h, "Content-Type: application/json"); snprintf(t, sizeof t, "X-YouTube-Client-Name: %d", k->n); h = curl_slist_append(h, t);
     snprintf(t, sizeof t, "X-YouTube-Client-Version: %s", k->ver); h = curl_slist_append(h, t);
+    if (cl == C_MUSICA) h = curl_slist_append(h, "Origin: https://music.youtube.com");
     rete_prepara(c, u, b, k->agente, h, 6 << 20, r); return h;
 }
 /* e' arrivata: s e' il codice HTTP, o meno l'errore di curl. Ritorna l'albero (r va liberata dopo m), o 0 col motivo in err */
@@ -59,6 +61,7 @@ static int id_buono(const char *s) { return strlen(s) == 11 && strspn(s, "ABCDEF
 /* ---- gli indirizzi di un filmato */
 struct flussi { struct { int alt; long long l; char u[4000]; } q[6]; int n; char a[4000]; long long la; const char *agente; char err[160]; };       /* q: dalla qualita' piu' alta; alt e' il nome che le da' YouTube (480p): un film
                                                    largo e' meno alto, ma largo uguale. a: l'audio; vuoto = sta nello stesso file */
+static int solo_audio;                          /* "yt ascolta" */
 static int scegli(const struct flussi *f, int alt)              /* la piu' alta che non supera alt, o la piu' bassa che c'e' */
 { int i; for (i = 0; i < f->n - 1 && f->q[i].alt > alt; i++) ; return i; }
 /* la traccia audio: fra quelle dello stesso tipo, quella in italiano se si vuole il doppiaggio, senno' l'originale */
@@ -105,6 +108,7 @@ static int flussi(CURL *c, const char *id, int cl, struct flussi *f)            
         f->q[0].l = js_num(js_in(x, "contentLength"), 0); if (f->q[0].l <= 0 && (f->q[0].l = quanto(c, u, f->agente)) <= 0) continue;
         strcpy(f->q[0].u, u); f->a[0] = 0; f->la = 0; f->q[0].alt = h > w && w > 0 ? w : h; f->n = 1;
     }
+    if (!f->n && f->a[0] && solo_audio) { f->n = 1; f->q[0].alt = 0; f->q[0].l = f->la; strcpy(f->q[0].u, f->a); }          /* un brano senza immagini va bene lo stesso, se si ascolta e basta */
     if (!f->n) { snprintf(f->err, sizeof f->err, js_in(j, "streamingData.hlsManifestUrl") ? "Le dirette non si possono ancora vedere" : "YouTube non ha dato un formato adatto"); goto male; }
     js_libera(&m); free(r.b); return 0;
 male:

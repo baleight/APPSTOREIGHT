@@ -9,6 +9,8 @@ Lo store di [Linux per iPad 1](https://github.com/baleight/PadEightOS): 21 app d
 | <img src="immagini/navigatore.png" width="280" alt="Google Chrome sull'iPad, con la pagina GitHub di questo progetto"> | <img src="immagini/cornice.png" width="280" alt="Una foto a tutto schermo, con l'ora e la data"> | <img src="immagini/scacchi.png" width="280" alt="Una partita a scacchi contro l'iPad"> |
 | **Musica** | **Meteo** | **Agenda** |
 | <img src="immagini/musica.png" width="280" alt="Il lettore di musica con l'elenco dei brani"> | <img src="immagini/meteo.png" width="280" alt="Il meteo di oggi e dei prossimi giorni"> | <img src="immagini/agenda.png" width="280" alt="Il calendario del mese"> |
+| **SpotifEight**: YouTube Music | | |
+| <img src="immagini/spotifeight.png" width="280" alt="Il brano in ascolto: copertina, comandi e coda"> | | |
 
 I video e le foto di queste immagini sono disegni di prova.
 
@@ -39,14 +41,14 @@ Senza Wi-Fi, col cavo e Linux acceso, dal PC: `python3 -I app/negozio.py install
 | Notizie | i titoli dei giornali e gli articoli, puliti | Wi-Fi |
 | Pannello | sulla scrivania: lo stato del PC, i suoi comandi, le sessioni e i permessi di Claude Code | il cavo e un PC con Linux: vedi [`pannello/`](pannello/) |
 | Posta | Geary, un programma di posta leggero che gira sul PC e si usa dall'iPad (IMAP e SMTP; Outlook e Hotmail di solito no) | il cavo e un PC con Linux: vedi [`navigatore/`](navigatore/#la-posta-geary) |
-| Tema Gleam | l'aspetto di [GleamOS](https://github.com/Spidermonkey1234/gleam-os) su tutto l'iPad: colori, sette accenti, sfondi, icone e pannelli di vetro | |
+| SpotifEight | la musica di YouTube Music: consigli, classifiche, ricerca, album e artisti, coda, radio e testi a tempo, anche a schermo spento; preferiti e playlist restano sull'iPad, senza account | Wi-Fi |
 | Terminale | la riga di comando di Linux | |
 | Video | i video copiati e convertiti dal PC | il PC, una volta |
 | Wiki | Wikipedia, dizionario e traduttore, in italiano | Wi-Fi |
 | YouTube | cerca e guarda i video, anche solo audio e a schermo spento; iscrizioni, cronologia e video salvati restano sull'iPad, senza account | Wi-Fi |
 
-**Che cosa è stato provato.** Tutte sono provate sul PC con prove automatiche, e su un iPad 1 da 64 GB con tocchi simulati. **Mai provati**: Posta con una
-casella vera (solo con un server di prova), l'account Google in qualunque app (solo con un Google finto), e l'audio di YouTube e del Navigatore ascoltato da una persona. Per le app che
+**Che cosa è stato provato.** Tutte sono provate sul PC con prove automatiche e su un iPad 1 da 64 GB, SpotifEight compresa, quasi sempre con tocchi simulati. **Mai provati**: Posta con una
+casella vera (solo con un server di prova), l'account Google in qualunque app (solo con un Google finto) e l'audio di YouTube e del Navigatore ascoltato da una persona. Per le app che
 usano il PC: [Pannello](pannello/README.md#che-cosa-è-stato-provato), [Navigatore](navigatore/README.md#che-cosa-è-stato-provato).
 
 ## Sicurezza
@@ -115,9 +117,9 @@ Servono i sorgenti del sistema: metti le due cartelle una accanto all'altra e pr
 [README dei sorgenti](https://github.com/baleight/PadEightOS/blob/main/sorgenti/README.md).
 
 ```sh
-sh foto/build.sh && sh musica/build.sh && sh video/build.sh && sh cornice/build.sh && sh gleam/build.sh      # i programmi a parte
+sh foto/build.sh && sh musica/build.sh && sh video/build.sh && sh cornice/build.sh      # i programmi a parte
 bash pdf/mupdf.sh && sh pdf/build.sh                              # quello per i PDF, con MuPDF
-bash youtube/ffmpeg.sh && sh youtube/build.sh                     # quello per YouTube, con FFmpeg
+bash youtube/ffmpeg.sh && sh youtube/build.sh                     # quello per YouTube e SpotifEight, con FFmpeg
 sh navigatore/build.sh                                            # e quello per il Navigatore
 bash app/compila.sh /tmp/app                                      # tutte le app, o solo quelle indicate dopo la cartella
 python3 -I app/negozio.py pubblica /tmp/app/app /tmp/app/icone .  # pacchetti, icone e catalogo firmato

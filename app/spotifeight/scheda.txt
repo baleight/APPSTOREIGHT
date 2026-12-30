@@ -1,0 +1,7 @@
+nome SpotifEight
+versione 1.0
+sistema 1.7
+programmi yt
+breve La musica di YouTube Music, con la coda, la radio e i testi
+testo Funziona da sola col Wi-Fi, senza PC e senza account. Consigli, classifiche, nuove uscite e generi; ricerca di brani, album, artisti e playlist; radio da qualunque brano; testi che scorrono a tempo. Si ascolta anche a schermo spento, coi comandi sulla schermata di blocco e nel centro di controllo, e con un timer per addormentarsi.\nPreferiti, playlist, artisti seguiti e cronologia restano sull'iPad, nella cartella SpotifEight dei Documenti.\nI testi vengono da LRCLIB, che riceve titolo e artista del brano; le parti senza musica si saltano coi dati di SponsorBlock, che non sa quale video è. Si spengono tutti e due dalle Opzioni.
+simbolo graphic_eq

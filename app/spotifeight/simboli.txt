@@ -1,0 +1,2 @@
+# I simboli di SpotifEight (Material Symbols Rounded); quelli col + sono pieni. Si rifa' con desktop/genera.sh spotifeight, nei sorgenti del sistema.
+favorite+ favorite repeat repeat_one drag_handle lyrics queue_music playlist_add album artist more_vert
