@@ -1,0 +1,8 @@
+nome Wallpaper
+versione 1.1
+sistema 1.7
+programmi wall
+breve Sfondi dai film dello Studio Ghibli, anche sfocati
+testo Le immagini dei film dello Studio Ghibli, più di mille, dal loro sito: scegli il film, poi l'immagine, e mettila dietro alla Home e al blocco. Trascinala col dito per scegliere la parte da vedere e sfocala quanto vuoi: poco, a metà o molto. Funziona anche con le tue foto.\nLe immagini si scaricano quando le guardi e non restano nell'iPad: serve il Wi-Fi. Lo sfondo che scegli invece resta, anche senza Internet. Serve anche l'app Foto.\nLe immagini sono © Studio Ghibli.
+novita Le immagini arrivano da Internet: più di mille, e l'app pesa dieci megabyte in meno.
+simbolo wallpaper

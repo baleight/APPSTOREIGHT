@@ -1,6 +1,6 @@
 # AppStorEight
 
-Lo store di [Linux per iPad 1](https://github.com/baleight/PadEightOS): 22 app da aggiungere al sistema. L'iPad le scarica da qui.
+Lo store di [Linux per iPad 1](https://github.com/baleight/PadEightOS): 23 app da aggiungere al sistema. L'iPad le scarica da qui.
 
 | Tutte installate | Lo store | YouTube |
 |---|---|---|
@@ -45,6 +45,7 @@ Senza Wi-Fi, col cavo e Linux acceso, dal PC: `python3 -I app/negozio.py install
 | SpotifEight | la musica di YouTube Music: consigli, classifiche, ricerca, album e artisti, coda, radio e testi a tempo, anche a schermo spento; preferiti e playlist restano sull'iPad, senza account | Wi-Fi |
 | Terminale | la riga di comando di Linux | |
 | Video | i video copiati e convertiti dal PC | il PC, una volta |
+| Wallpaper | più di mille immagini dai film dello Studio Ghibli, scaricate dal loro sito quando le guardi: scegli col dito la parte da vedere e quanto sfocarla; anche con le tue foto | l'app Foto; il Wi-Fi per le immagini dei film |
 | Wiki | Wikipedia, dizionario e traduttore, in italiano | Wi-Fi |
 | YouTube | cerca e guarda i video, anche solo audio e a schermo spento; iscrizioni, cronologia e video salvati restano sull'iPad, senza account | Wi-Fi |
 
@@ -120,7 +121,7 @@ Servono i sorgenti del sistema: metti le due cartelle una accanto all'altra e pr
 [README dei sorgenti](https://github.com/baleight/PadEightOS/blob/main/sorgenti/README.md).
 
 ```sh
-sh foto/build.sh && sh musica/build.sh && sh video/build.sh && sh cornice/build.sh && sh sendeight/build.sh      # i programmi a parte
+sh foto/build.sh && sh musica/build.sh && sh video/build.sh && sh cornice/build.sh && sh sendeight/build.sh && sh wallpaper/build.sh      # i programmi a parte
 bash pdf/mupdf.sh && sh pdf/build.sh                              # quello per i PDF, con MuPDF
 bash youtube/ffmpeg.sh && sh youtube/build.sh                     # quello per YouTube e SpotifEight, con FFmpeg
 sh navigatore/build.sh                                            # e quello per il Navigatore

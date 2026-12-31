@@ -17,7 +17,7 @@ MuPDF e di FFmpeg sono anche tra i file delle pagine delle versioni di questo re
 | [FFmpeg 8.1.4](https://ffmpeg.org), solo le parti per H.264, AAC e MP4, senza modifiche | [LGPL-2.1 o successiva](licenze/ffmpeg-lgpl-2.1.txt) | YouTube, SpotifEight |
 | [curl 8.24.0](https://curl.se), [OpenSSL 3.5.10](https://www.openssl.org) | [curl](licenze/curl.txt), [Apache-2.0](licenze/openssl.txt) | YouTube, SpotifEight; SendEight solo OpenSSL |
 | [minimp3](https://github.com/lieff/minimp3) | [CC0](licenze/minimp3.txt) | Musica |
-| libjpeg-turbo 3.2.2, libpng 1.6.59, zlib 1.4 | [IJG e BSD](licenze/libjpeg-turbo.txt), [libpng](licenze/libpng.txt), [zlib](licenze/zlib.txt) | Cornice, Foto, Libri, Navigatore, Posta, SpotifEight, Video, YouTube |
+| libjpeg-turbo 3.2.2, libpng 1.6.59, zlib 1.4 | [IJG e BSD](licenze/libjpeg-turbo.txt), [libpng](licenze/libpng.txt), [zlib](licenze/zlib.txt) | Cornice, Foto, Libri, Navigatore, Posta, SpotifEight, Video, Wallpaper, YouTube |
 | musl | [MIT](licenze/musl.txt) | tutti i programmi |
 | [Material Symbols Rounded](https://github.com/google/material-design-icons), Google | [Apache-2.0](licenze/material-symbols.txt) | tutte: i simboli, negli `icona.h` |
 
@@ -25,6 +25,12 @@ SpotifEight prende da [ytui-music](https://github.com/sudipghimire533/ytui-music
 [SimpMusic](https://github.com/maxrave-dev/SimpMusic) alcune idee delle schermate. Non contiene codice, icone o immagini di nessuno dei due, e non ha legami con loro né con Spotify.
 
 SendEight parla il [protocollo di LocalSend](https://github.com/localsend/protocol), riscritto in C da zero: non contiene codice né immagini di LocalSend, e non ha legami coi suoi autori.
+
+## Immagini di Wallpaper
+
+L'app non contiene immagini: le scarica dal sito dello Studio Ghibli ([ghibli.jp](https://www.ghibli.jp/works/)), che le mette a disposizione chiedendo di usarle
+«entro i limiti del buon senso». Restano dei loro autori (© Studio Ghibli e aventi diritto) e **non sono coperte dalla GPL** né da altre licenze di questo repository.
+Questo progetto non ha legami con lo Studio Ghibli.
 
 ## Servizi su Internet
 
@@ -42,6 +48,7 @@ Le app usano servizi di altri, con le loro condizioni. A ognuno arriva quello ch
 | Posta | il server della tua casella, dal PC |
 | SendEight | nessuno su Internet: solo i dispositivi sulla tua rete |
 | SpotifEight | [YouTube Music](https://music.youtube.com) per tutto quello che cerchi e ascolti; [LRCLIB](https://lrclib.net) per i testi, che riceve titolo e artista quando apri Testo; [SponsorBlock](https://sponsor.ajay.app) (dati CC BY-NC-SA 4.0) per le parti senza musica, che riceve solo le prime quattro lettere dell'impronta del video. Gli ultimi due si spengono in Opzioni |
+| Wallpaper | il sito dello [Studio Ghibli](https://www.ghibli.jp), che riceve il nome delle immagini che guardi |
 | Wiki | Wikipedia e Wikizionario (CC BY-SA 4.0); le traduzioni sono di [MyMemory](https://mymemory.translated.net) |
 | YouTube | [YouTube](https://www.youtube.com), e Google per i suggerimenti mentre scrivi e, solo se lo accendi, per le iscrizioni del tuo account |
 

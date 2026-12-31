@@ -1,7 +1,7 @@
 AppStorEight 1
-serie 13
-data 2026-12-30
-icone icone-a8e0f3767e.png 6221 a8e0f3767e751cd028022653ed813f14f05e4371b81d4489521eeaff8ce0ae26
+serie 14
+data 2026-12-31
+icone icone-0fd63c2219.png 6562 0fd63c22193550715ea4989b6a2bb703e5627f5e011d01c543fa6ba6487334ad
 os 1.7 5defa55dd943d0bf 8239750 5a6f05a5382c254c5c8240fa79ba2261cbec18d88dd1f2e64cbfb5500c25e0ec pacchetti/sistema-1.7.tar.gz
 osnovita L'iPad si muove: le app si aprono dalla loro icona e ci tornano, la Home è a pagine, gli elenchi scorrono e rimbalzano. L'aspetto è uno solo, Gleam, con sfondi e sette accenti. Il logo nuovo. La musica si comanda anche a schermo bloccato. In AppStorEight arriva SpotifEight.
 
@@ -262,6 +262,20 @@ breve I tuoi video, copiati dal PC
 testo Mostra i video copiati dal PC con archivio.py, che li converte nel formato adatto a questo iPad. Schermo piccolo o intero, pausa, salti avanti e indietro.
 novita Più sicura: i video si aprono in un programma senza permessi e senza rete (dal sistema 1.2).
 
+app wallpaper
+nome Wallpaper
+versione 1.1
+api 2
+sistema 1.7
+file pacchetti/wallpaper-1.1.app
+peso 324176
+sha256 a1df3ab073a94e1493821002fb4727f59a81e37cd726fd5d8e8e9f51c310024e
+icona 20
+tinta 14
+breve Sfondi dai film dello Studio Ghibli, anche sfocati
+testo Le immagini dei film dello Studio Ghibli, più di mille, dal loro sito: scegli il film, poi l'immagine, e mettila dietro alla Home e al blocco. Trascinala col dito per scegliere la parte da vedere e sfocala quanto vuoi: poco, a metà o molto. Funziona anche con le tue foto.\nLe immagini si scaricano quando le guardi e non restano nell'iPad: serve il Wi-Fi. Lo sfondo che scegli invece resta, anche senza Internet. Serve anche l'app Foto.\nLe immagini sono © Studio Ghibli.
+novita Le immagini arrivano da Internet: più di mille, e l'app pesa dieci megabyte in meno.
+
 app wiki
 nome Wiki
 versione 1.0
@@ -269,7 +283,7 @@ api 2
 file pacchetti/wiki-1.0.app
 peso 19563
 sha256 d1b4a2bb1365285146ff27240e125bf4fcdc96293fba3682663dbf90f2036622
-icona 20
+icona 21
 tinta 2
 breve Wikipedia, dizionario e traduttore
 testo Le voci di Wikipedia in italiano, il dizionario di Wikizionario e un traduttore. Tenendo il dito su una parola, in quasi tutto quello che leggi, la cerchi qui. Serve Internet.
@@ -281,9 +295,9 @@ api 2
 file pacchetti/youtube-2.2.app
 peso 2722889
 sha256 e42ae6d58768e83b7c3c2ce90a7d395fd3712a89b7b7aafcd7f619ceb432d9e5
-icona 21
+icona 22
 tinta 9
 breve Cerca, segui i canali e guarda i video
 testo Funziona da sola col Wi-Fi, senza PC. Consigliati, ricerca coi suggerimenti, canali e playlist, video fino a 480p a tutto schermo o piccoli in un angolo mentre cerchi altro. Con Solo audio continui ad ascoltare anche a schermo spento.\nNon serve nessun account: iscrizioni, cronologia e Guarda più tardi restano sull'iPad, nella cartella YouTube dei Documenti. Quelle che hai già su YouTube si portano qui col file iscrizioni.csv di Google Takeout, messo nei Documenti.\nLe dirette e i video con un limite d'età non si vedono.
 novita Un solo programma per YouTube e SpotifEight: con tutte e due le app sull'iPad occupa posto una volta sola.
-firma PXimE6vnexg/Gg7HFRl2j90fqixmQS8NQ3qxsCxMX58iilSSSZHZim9hWUVI0yFtT4xdpQWDTd5XB9xvIOUbBQ==
+firma W4WUmGVhjlnaZKrA40vQmvPWKpAKspnD1fqAq9DZGLFXTUnpY9OOENlX4LjWPHfNj2NT2VRWZDWzHqAcK5O4Aw==
